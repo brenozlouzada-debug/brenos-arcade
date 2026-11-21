@@ -70376,7 +70376,7 @@ function runAction(m, from = '') {
       break;
   }
 }
-function act(m) { runAction(m); net.room?.emit('abuse', m).catch(() => {}); }   // ours runs here; everyone else's arrives as an event
+function act(m) { runAction(m); if (net.mode === 'claude') net.room?.emit('abuse', m).catch(() => {}); }   // ours runs here; everyone else's arrives as an event
 function mutateAll(el) {
   state.pedestals.forEach((s, i) => {
     if (s?.kind !== 'pet') return;
@@ -70413,7 +70413,9 @@ const cleanText = t => String(t ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-�
 function announce(text, from) { showWarning('announce', text, from === 'You' ? '📢 Sent to everyone online' : `📢 Message from ${from || 'the admin'}`, 9000); SFX.weather(); }
 function sendAnnouncement() {
   const text = cleanText($('adminMsg').value); if (!text) return;
-  announce(text, 'You'); net.room?.emit('announce', { text }).catch(() => toast('Message not sent: you are offline'));
+  announce(text, 'You');
+  if (net.mode === 'claude') net.room?.emit('announce', { text }).catch(() => toast('Message not sent: you are offline'));
+  else toast('Announcements reach other players only in the Claude version');
   $('adminMsg').value = '';
 }
 function renderAdmin() {
@@ -70439,11 +70441,84 @@ function updateAdminHud(now = false) {
   if ($('admin').hidden || (!now && (adminHudT -= 1 / 60) > 0)) return; adminHudT = .25;
   const W = weather.cur, n = net.peers.length;
   $('adminStatus').textContent = (W ? `${W.icon} ${W.name} · ${fmtTime(weather.t)}` : `Clear · next weather in ${fmtTime(weather.next)}`) + (weather.luck > 1 ? ` · Luck ×${weather.luck} ${fmtTime(weather.luckT)}` : '');
-  $('adminReach').textContent = net.room ? (net.connected ? `🌍 World actions reach ${n} player${n === 1 ? '' : 's'} online (you included)` : '🌍 Reconnecting to the world…') : '🏠 Local copy: world actions only change your own game. Play the shared link to reach everyone.';
+  $('adminReach').textContent = net.mode === 'public' ? '🏠 World actions only change your own game here. They reach everyone only in the Claude version.' : net.room ? (net.connected ? `🌍 World actions reach ${n} player${n === 1 ? '' : 's'} online (you included)` : '🌍 Reconnecting to the world…') : '🏠 Local copy: world actions only change your own game. Play the shared link to reach everyone.';
 }
 
 // ------------------------------------------------------------ online: who's playing right now (the shared Claude artifact only)
-const net = { hosted: !!window.claude?.use, room: null, user: null, owner: false, connected: false, peers: [], names: {}, presenceT: 0 };
+// ---- online play outside Claude (GitHub Pages, any website, or the file itself): the same room interface over a free public MQTT broker.
+// Each player keeps a presence message (retained, cleared by the broker's last-will when they drop) and sends events on topics.
+// Admin world actions and announcements never travel this way: only the Claude-hosted game can prove who the owner is.
+const MQ = { root: 'clawd-egg-heist/v1/', lib: 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+  brokers: ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], stale: 45000 };
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+function localPlayerId() {   // a lasting id for this browser, like an account
+  const make = () => 'u' + Math.random().toString(36).slice(2, 12);
+  try { let id = localStorage.getItem('clawdNetId'); if (!/^u[a-z0-9]{6,12}$/.test(id || '')) { id = make(); localStorage.setItem('clawdNetId', id); } return id; } catch (e) { return make(); }
+}
+const defaultName = id => 'Crab ' + String(id).slice(1, 5).toUpperCase();
+async function openPublicRoom() {   // joins every broker at once so two players can never end up on different servers
+  try { if (!window.mqtt) await loadScript(MQ.lib); } catch (e) { return null; }
+  const me = localPlayerId(), peerId = me + Math.random().toString(36).slice(2, 6);
+  const clients = MQ.brokers.map(url => {
+    const c = window.mqtt.connect(url, { clientId: 'ceh_' + peerId, clean: true, keepalive: 30, reconnectPeriod: 5000, connectTimeout: 10000,
+      will: { topic: MQ.root + 'lobby/p/' + peerId, payload: '', retain: true, qos: 0 } });
+    c.on('error', () => {}); return c;
+  });
+  await new Promise(res => clients.forEach(c => c.once('connect', res)));   // keeps retrying every 5 s; the HUD shows Connecting… meanwhile
+  const conn = { clients, me, peerId };
+  const user = { id: async () => me, isOwner: async () => false, profiles: async ids => Object.fromEntries(ids.map(id => [id, { name: defaultName(id) }])) };
+  return { room: publicRoom(conn, 'lobby'), user };
+}
+function publicRoom(conn, name) {
+  const { clients, me, peerId } = conn, base = MQ.root + name + '/', topics = [base + 'p/+', base + 'e/+'], peers = new Map(), peerFns = [], conFns = [], handlers = {}, seenMids = new Set();
+  let mine = {}, alive = true, sendTimer = null, lastSend = 0;
+  const pub = (topic, payload, opts) => clients.forEach(c => { if (c.connected) c.publish(topic, payload, opts); });
+  const online = () => clients.some(c => c.connected);
+  const self = () => ({ peer: peerId, by: me, kind: 'viewer', isMe: true, presence: mine });
+  const list = () => [self(), ...[...peers.values()].map(p => ({ ...p, isMe: false }))];
+  const fire = (joined, left) => { const ch = { peers: list(), joined, left }; peerFns.forEach(f => { try { f(ch); } catch (e) { console.error(e); } }); };
+  const sendNow = () => { lastSend = Date.now(); sendTimer = null; if (alive) pub(base + 'p/' + peerId, JSON.stringify({ by: me, presence: mine, t: Date.now() }), { retain: true }); };
+  const send = () => { if (sendTimer) return; sendTimer = setTimeout(sendNow, Math.max(0, 200 - (Date.now() - lastSend))); };   // at most 5 updates a second
+  const onMsg = (topic, buf) => {
+    if (!alive || !topic.startsWith(base)) return;
+    const [kind, key] = topic.slice(base.length).split('/');
+    let msg = null; if (buf.length) try { msg = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (kind === 'p' && key !== peerId) {
+      const was = peers.get(key);
+      if (!msg || typeof msg.by !== 'string' || !/^u[a-z0-9]{6,12}$/.test(msg.by) || Date.now() - (+msg.t || 0) > MQ.stale) { if (was) { peers.delete(key); fire([], [was]); } return; }
+      if (was && was.t > +msg.t) return;   // the same update arriving again through the other broker
+      const p = { peer: key, by: msg.by, kind: 'viewer', presence: msg.presence && typeof msg.presence === 'object' ? msg.presence : {}, t: +msg.t };
+      peers.set(key, p); fire(was ? [] : [p], []);
+    }
+    if (kind === 'e' && msg && msg.peer !== peerId && typeof msg.by === 'string' && !seenMids.has(msg.mid)) {
+      seenMids.add(msg.mid); if (seenMids.size > 300) seenMids.delete(seenMids.values().next().value);
+      (handlers[key] || []).forEach(f => f({ data: msg.data, by: msg.by, kind: 'viewer', sameTab: false }));
+    }
+  };
+  const onConnect = function () { this.subscribe(topics); conFns.forEach(f => f(true)); sendNow(); };
+  const onDrop = () => conFns.forEach(f => f(online()));
+  clients.forEach(c => { c.on('message', onMsg); c.on('connect', onConnect); c.on('offline', onDrop); c.on('close', onDrop); if (c.connected) c.subscribe(topics); });
+  const beat = setInterval(() => {   // keep our presence fresh and forget players whose last word is too old
+    sendNow(); const now = Date.now(), gone = [...peers.values()].filter(p => now - p.t > MQ.stale);
+    gone.forEach(p => peers.delete(p.peer)); if (gone.length) fire([], gone);
+  }, 15000);
+  return {
+    presence: async patch => { mine = { ...mine, ...patch }; send(); },
+    peers: () => list(),
+    onPeers: f => { peerFns.push(f); setTimeout(() => f({ peers: list(), joined: list(), left: [] })); },
+    onConnection: f => { conFns.push(f); f(online()); },
+    on: (topic, f) => { (handlers[topic] ||= []).push(f); },
+    emit: async (topic, data) => { pub(base + 'e/' + topic, JSON.stringify({ by: me, peer: peerId, mid: Math.random().toString(36).slice(2), data })); },
+    join: async n => { if (!/^[a-z0-9-]{1,40}$/.test(n)) throw new Error('bad room'); return publicRoom(conn, n); },
+    leave: async () => {
+      alive = false; clearInterval(beat); clearTimeout(sendTimer);
+      pub(base + 'p/' + peerId, '', { retain: true });
+      clients.forEach(c => { if (c.connected) c.unsubscribe(topics); c.off('message', onMsg); c.off('connect', onConnect); c.off('offline', onDrop); c.off('close', onDrop); });
+    },
+  };
+}
+
+const net = { hosted: !!window.claude?.use, mode: 'offline', room: null, user: null, owner: false, connected: false, peers: [], names: {}, presenceT: 0 };
 async function nameOf(id) {
   if (!id || !net.user) return '';
   if (!(id in net.names)) net.names[id] = (await net.user.profiles([id]))[id]?.name || '';
@@ -70451,7 +70526,7 @@ async function nameOf(id) {
 }
 async function renderOnline() {
   const el = $('online');
-  if (!net.hosted || !net.room) { el.hidden = !net.hosted; el.textContent = 'Offline'; return; }
+  if (!net.room) { el.hidden = false; el.classList.add('off'); el.textContent = net.mode === 'connecting' ? 'Connecting…' : 'Offline'; return; }
   const n = net.peers.length;
   el.hidden = false; el.classList.toggle('off', !net.connected);
   el.innerHTML = `<i></i>${net.connected ? `${n} online` : 'Connecting…'}`;
@@ -70467,15 +70542,19 @@ async function renderOnline() {
 }
 async function initNet() {
   renderOnline();
-  if (!net.hosted) { loadSocial(); return; }
-  const [room, user] = await Promise.all([claude.use('room'), claude.use('user')]);
-  net.user = user; net.owner = user ? await user.isOwner() : false;
+  let room = null, user = null;
+  if (net.hosted) { [room, user] = await Promise.all([claude.use('room'), claude.use('user')]); net.mode = 'claude'; }
+  else {   // GitHub Pages, any other site or the file itself: play online through the public broker
+    net.mode = 'connecting'; loadSocial(); renderOnline();
+    const pub = await openPublicRoom(); net.mode = pub ? 'public' : 'offline'; if (pub) ({ room, user } = pub);
+  }
+  net.user = user; net.owner = net.mode === 'claude' && user ? await user.isOwner() : false;
   social.me = user ? await user.id() : null; loadSocial();
   if (social.me) net.names[social.me] = (await user.profiles([social.me]))[social.me]?.name || '';
   if (!room) { renderOnline(); return; }
   net.room = room;
-  room.on('abuse', async msg => { if (!msg.sameTab && msg.kind === 'viewer') runAction(msg.data, (await nameOf(msg.by)) || 'Admin'); });
-  room.on('announce', async msg => { if (msg.sameTab || msg.kind !== 'viewer') return; const text = cleanText(msg.data?.text); if (text) announce(text, await nameOf(msg.by)); });
+  if (net.mode === 'claude') room.on('abuse', async msg => { if (!msg.sameTab && msg.kind === 'viewer') runAction(msg.data, (await nameOf(msg.by)) || 'Admin'); });
+  if (net.mode === 'claude') room.on('announce', async msg => { if (msg.sameTab || msg.kind !== 'viewer') return; const text = cleanText(msg.data?.text); if (text) announce(text, await nameOf(msg.by)); });
   room.onPeers(ch => {
     net.peers = ch.peers.filter(p => p.kind === 'viewer'); renderOnline(); onLobbyPeers();
     if (net.owner && ch.joined.some(p => !p.isMe) && (weather.cur || weather.luck > 1 || weather.chaosT > 0))   // catch newcomers up
@@ -70498,7 +70577,7 @@ const social = { me: null, nick: '', friends: {}, seen: {}, req: {}, ignore: {},
 const cleanNick = t => cleanText(t).replace(/\s+/g, ' ').slice(0, 20);
 const socialKey = () => 'clawdSocial:' + (social.me || 'local');
 function loadSocial() {
-  try { Object.assign(social, JSON.parse(localStorage.getItem(socialKey())) || {}); } catch (e) {}
+  try { Object.assign(social, JSON.parse(localStorage.getItem(socialKey()) ?? localStorage.getItem('clawdSocial:local')) || {}); } catch (e) {}   // a name set while offline carries over
   social.party = social.partyRoom = null;
 }
 function saveSocial() {
@@ -70643,7 +70722,8 @@ function renderSocial() {
   if ($('social').hidden) return;
   $('nickInput').placeholder = net.names[social.me] || 'Your name';
   if (document.activeElement !== $('nickInput')) $('nickInput').value = social.nick;
-  $('socialNote').textContent = !net.room ? 'Friends and parties work in the shared online game. This copy is offline.'
+  $('socialNote').textContent = !net.room ? (net.mode === 'connecting' ? 'Connecting to the online world…' : 'Could not reach the online world. Check your internet and reload the page.')
+    : net.mode === 'public' ? `${net.peers.length} playing now on the public server. Names you choose are visible to everyone playing.`
     : !social.me ? 'Sign in to Claude to add friends.' : `${net.peers.length} playing now. Only people you share the game with can join.`;
   const req = incoming(), reqBox = $('socialRequests'); reqBox.textContent = '';
   for (const p of req) reqBox.append(personRow(p.by, peerName(p), 'Wants to be your friend', [['Accept', () => acceptFriend(p.by), 'go'], ['Decline', () => declineFriend(p.by)]]));
