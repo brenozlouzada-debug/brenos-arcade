@@ -345,7 +345,7 @@ canvas{display:block;touch-action:none}
     <button data-dev="coins1k">+1K coins</button><button data-dev="coins1m">+1M coins</button>
     <button data-dev="tierDown">Tier −</button><button data-dev="tierUp">Tier +</button>
     <button data-dev="hatchAll">Hatch all now</button><button data-dev="sim">Run hatch sim</button>
-    <button data-dev="nextGate">Go to next gate</button><button data-dev="rivalHunt">Rivals hunt me</button><button data-dev="raid">Rival raids me</button><button data-dev="looks">Unlock all looks</button><button data-dev="refresh">Egg Refresh now</button><button data-dev="divine">Spawn Divine egg</button><button data-dev="eternal">Spawn Eternal egg</button><button data-dev="reset">Reset save</button>
+    <button data-dev="nextGate">Go to next gate</button><button data-dev="rivalHunt">Rivals hunt me</button><button data-dev="raid">Rival raids me</button><button data-dev="looks">Unlock all looks</button><button data-dev="refresh">Egg Refresh now 🌍</button><button data-dev="divine">Spawn Divine egg 🌍</button><button data-dev="eternal">Spawn Eternal egg 🌍</button><button data-dev="secret">Spawn Secret egg 🌍</button><button data-dev="reset">Reset save</button>
   </div>
 </div>
 <script>
@@ -64121,7 +64121,7 @@ const WEATHERS = [
   { id:'meteor',   name:'Meteor Shower', icon:'☄️', element:'stardust', weight:7,  tick:.012, dur:60, tint:0x2A1E50, dark:.45, fx:'star', meteors:true },
   { id:'glow',     name:'Deep Glow',     icon:'🪼', element:'biolum',   weight:3,  tick:.006, dur:60, tint:0x0E3A44, dark:.55, fx:'glow' },
 ];
-const WEATHER_GAP = [240, 420], MUTATE_TICK = 5;   // seconds between weather events; seconds between mutation rolls
+const MUTATE_TICK = 5;   // seconds between mutation rolls
 const REFRESH_SEC = 150;   // every Egg Refresh restocks every nest and flips Day <-> Night
 const RARE_HEAD_START = 12;   // seconds after a refresh before rivals go for a new rare egg
 const EGG_SCALE = { 1:.55, 2:.65, 3:.8 };
@@ -65525,10 +65525,13 @@ function removeWorldEgg(w) {
   if (w.nest) w.nest.slots[w.slot] = null;
   if (w.owner) { w.owner.s.pedestals[w.slot] = null; w.owner.peds[w.slot].w = null; }
 }
-// Egg Refresh: every REFRESH_SEC every nest restocks with fresh eggs, Day <-> Night flips, and rare eggs may appear
-const cycle = { t: REFRESH_SEC, night: false, n: 0, nf: 0 };
-function eggRefresh(force = null) {
-  cycle.n++; cycle.t = REFRESH_SEC; cycle.night = !cycle.night;
+// Egg Refresh: every REFRESH_SEC every nest restocks with fresh eggs, Day <-> Night flips, and rare eggs may appear.
+// It runs on the real clock, so every player's refresh and day/night happen at the same moment.
+const cycleIndex = (ms = Date.now()) => Math.floor(ms / 1000 / REFRESH_SEC);
+const cycle = { t: REFRESH_SEC, night: cycleIndex() % 2 === 1, n: cycleIndex(), nf: 0, since: RARE_HEAD_START, warned: false };
+function eggRefresh(force = null, idx = null) {   // idx: the shared clock's refresh; without it, an extra restock (admin or dev) that keeps day/night
+  if (idx !== null) { cycle.n = idx; cycle.night = idx % 2 === 1; cycle.warned = false; }
+  cycle.since = 0;
   for (const n of nests) { n.slots.forEach(w => { if (w) removeWorldEgg(w); }); n.timer = 0; for (let k = 0; k < NEST_SLOTS; k++) spawnNestEgg(n); }
   const open = nests.filter(n => BIOME[n.biome].gate <= state.speed), rare = [];
   for (const a of EGG_AURAS) {
@@ -65538,7 +65541,8 @@ function eggRefresh(force = null) {
     n.slots[k] = addWorldEgg({ ...rollEgg(n.biome), aura: a.id }, x, z, n, k);
     rare.push(n.slots[k]);
   }
-  banner(cycle.night ? 'Night falls' : 'A new day dawns', `Egg Refresh #${cycle.n} · every nest restocked`, cycle.night ? '#AFC4FF' : '#FFE08A');
+  if (idx !== null) banner(cycle.night ? 'Night falls' : 'A new day dawns', `Egg Refresh #${cycle.n % 10000} · every nest restocked`, cycle.night ? '#AFC4FF' : '#FFE08A');
+  else banner('Egg Refresh!', 'Every nest restocked', '#FFE08A');
   SFX.refresh(cycle.night);
   if (rare.length) {
     const top = rare[rare.length - 1].egg, a = AURA[top.aura], b = BIOME[EGG[top.type].biome];
@@ -65549,8 +65553,10 @@ function eggRefresh(force = null) {
   }
 }
 function updateNests(dt) {
-  if (cycle.t > 10 && cycle.t - dt <= 10) toast('Egg Refresh in 10 seconds…');
-  if ((cycle.t -= dt) <= 0) eggRefresh();
+  const now = Date.now(), idx = cycleIndex(now); cycle.since += dt;
+  cycle.t = REFRESH_SEC - (now / 1000) % REFRESH_SEC;
+  if (cycle.t <= 10 && !cycle.warned) { cycle.warned = true; toast('Egg Refresh in 10 seconds…'); }
+  if (idx !== cycle.n) eggRefresh(null, idx);
   for (const n of nests) {
     if (!n.slots.includes(null)) continue;
     if ((n.timer += dt) >= NEST_REFILL_SEC) { n.timer = 0; spawnNestEgg(n); }
@@ -68737,7 +68743,7 @@ function heistCandidate(r, rareOnly = false) {   // the best egg this rival can 
   let best = null, bs = 0, br = -1;
   for (const w of worldEggs) {
     if (w.owner || inPlot(w.mesh.position.x, w.mesh.position.z)) continue;
-    if (w.egg.aura && w.nest && cycle.t > REFRESH_SEC - RARE_HEAD_START) continue;   // you get a head start on fresh rare eggs
+    if (w.egg.aura && w.nest && cycle.since < RARE_HEAD_START) continue;   // you get a head start on fresh rare eggs
     const def = EGG[w.egg.type], b = BIOME[def.biome];
     if (b.gate > r.s.speed || (rareOnly && !w.egg.aura && w.egg.grade === 'none' && def.tier < 3)) continue;
     const rank = auraRank(w.egg);   // they gamble on faster guardians for a rare egg
@@ -69232,7 +69238,7 @@ function updateParticles(dt) {
 const keys = new Set();
 addEventListener('keydown', e => {
   audio();
-  if (e.code === 'Backquote') { dev.hidden = !dev.hidden; return; }
+  if (e.code === 'Backquote') { toggleDev(); return; }
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   keys.add(e.code);
@@ -69850,8 +69856,8 @@ document.querySelectorAll('[data-dev]').forEach(btn => btn.addEventListener('cli
   if (a === 'rivalHunt') rivals.forEach(r => { if (r.task !== 'ragdoll') startHunt(r, 'revenge'); });
   if (a === 'raid') { player.shieldT = 0; const r = rivals.find(r => r.task !== 'ragdoll'); if (r && state.pedestals.some(p => p?.kind === 'egg')) { r.task = 'raid'; r.raidIdx = -1; r.timer = 45; toast(`${r.def.name} is sneaking into your base!`); } else toast('Put an unhatched egg on a pedestal first'); }
   if (a === 'looks') { state.cosmetics.unlocked = [...SKINS, ...ACCESSORIES].filter(x => !x.rival).map(x => x.id); save(); if (!$('wardrobe').hidden) renderWardrobe(); toast('Every skin and accessory unlocked'); }
-  if (a === 'refresh') eggRefresh();
-  if (a === 'divine' || a === 'eternal') eggRefresh(a);
+  if (a === 'refresh') act({ a: 'refresh' });   // spawns reach every player online
+  if (a === 'divine' || a === 'eternal' || a === 'secret') act({ a: 'egg', aura: a });
   if (a === 'reset') { state = createState(); save(); location.reload(); }
   btn.blur();
 }));
@@ -70166,7 +70172,7 @@ const SKY_SUN = { base: 1, tidepool: 1, kelp: .8, coral: 1, galleon: .6, volcani
 const NIGHT = { top: new THREE.Color(0x060A24), horizon: new THREE.Color(0x1C2656), fog: new THREE.Color(0x111936), light: new THREE.Color(0x8FA8FF) };
 const SUN_DAY = sun.color.clone(), HEMI_DAY = hemi.color.clone(), CLOUD_NIGHT = new THREE.Color(0x3A4470);
 // ------------------------------------------------------------ weather: random events that mutate the pets on your pedestals
-const weather = { cur: null, last: WEATHERS[0], t: 0, next: 90 + Math.random() * 60, wf: 0, tick: 0, flash: 0, boltT: 0, luck: 1, luckT: 0, chaosT: 0, chaos: 0 };
+const weather = { cur: null, last: WEATHERS[0], t: 0, next: 0, override: 0, key: null, schedT: 0, wf: 0, tick: 0, flash: 0, boltT: 0, luck: 1, luckT: 0, chaosT: 0, chaos: 0 };
 let rainFx = null, dustFx = null, bolt = null, flashLight = null;
 const meteors = [], tmpW = new THREE.Color();
 const FX_STYLE = {   // falling or rising particles per weather look: colour, size, fall speed (m/s, negative rises), sideways drift
@@ -70191,7 +70197,25 @@ function buildWeatherFx() {
     meteors.push({ g, v: new THREE.Vector3(), life: 0 });
   }
 }
-function rollWeather() { const r = Math.random() * WEATHERS.reduce((s, w) => s + w.weight, 0); let acc = 0; for (const w of WEATHERS) if ((acc += w.weight) > r) return w.id; return WEATHERS[0].id; }
+// Natural weather follows a schedule everyone computes from the real clock: each WX_SLOT holds one seeded event, so
+// every player gets the same storm at the same moment. Admin weather overrides it until its end time.
+const WX_SLOT = 400;
+function wxEvent(k) {
+  const r = rng(hashStr('weather' + k)), start = (k * WX_SLOT + 60 + r() * 200) * 1000;
+  let x = r() * WEATHERS.reduce((a, w) => a + w.weight, 0), id = WEATHERS[0].id;
+  for (const w of WEATHERS) if ((x -= w.weight) < 0) { id = w.id; break; }
+  return { key: k, id, start, end: start + WEATHER[id].dur * 1000 };
+}
+function scheduledWeather(now = Date.now()) {
+  const k = Math.floor(now / 1000 / WX_SLOT), e = wxEvent(k);
+  return now >= e.start && now < e.end ? { cur: e, next: wxEvent(k + 1) } : { cur: null, next: now < e.start ? e : wxEvent(k + 1) };
+}
+function followSchedule() {
+  const now = Date.now(), { cur, next } = scheduledWeather(now);
+  weather.next = (next.start - now) / 1000;
+  if (now < weather.override || weather.chaosT > 0) return;   // the admin has the sky
+  if (cur && weather.key !== cur.key) { weather.key = cur.key; startWeather(cur.id, (cur.end - now) / 1000); }
+}
 function startWeather(id, dur) {
   const W = WEATHER[id], E = ELEMENT[W.element];
   weather.cur = weather.last = W; weather.t = dur ?? W.dur; weather.tick = MUTATE_TICK;
@@ -70202,7 +70226,7 @@ function startWeather(id, dur) {
 function endWeather(quiet = false) {
   if (!weather.cur) return;
   if (!quiet) toast(`The ${weather.cur.name} has passed`);
-  weather.cur = null; weather.next = WEATHER_GAP[0] + Math.random() * (WEATHER_GAP[1] - WEATHER_GAP[0]);
+  weather.cur = null;
 }
 function mutateTick() {   // each pet on a pedestal rolls to gain the weather's element, on top of any it already has
   const W = weather.cur, E = ELEMENT[W.element], chance = Math.min(1, W.tick * weather.luck);
@@ -70229,7 +70253,8 @@ function updateWeather(dt) {
   if (weather.cur) {
     if ((weather.t -= dt) <= 0) endWeather();
     else if ((weather.tick -= dt) <= 0) { weather.tick = MUTATE_TICK; mutateTick(); }
-  } else if ((weather.next -= dt) <= 0) startWeather(rollWeather());
+  }
+  if ((weather.schedT -= dt) <= 0) { weather.schedT = .5; followSchedule(); }
   const wf = weather.wf += ((weather.cur ? 1 : 0) - weather.wf) * (1 - Math.exp(-.9 * dt)), W = weather.last, cx = camera.position.x, cz = camera.position.z;
   rainFx.visible = W.fx === 'rain' && wf > .02; dustFx.visible = W.fx !== 'rain' && wf > .02;
   if (rainFx.visible) {
@@ -70356,17 +70381,18 @@ const ADMIN = [
 ];
 // One world action, run the same way on the owner's game and on every game that hears it.
 function runAction(m, from = '') {
-  const by = from ? ` (${from})` : '';
+  const by = from ? ` (${from})` : '', left = m?.until ? (+m.until - Date.now()) / 1000 : null;   // timed actions carry their end time
+  if (left !== null && !(left > 0)) return;   // already over
   switch (m?.a) {
-    case 'weather': if (WEATHER[m.id]) startWeather(m.id, clamp(+m.t || WEATHER[m.id].dur, 5, 600)); break;
-    case 'chaos': weather.chaosT = 120; weather.chaos = 0; toast('Weather chaos! A new weather every 15 s' + by); break;
-    case 'clear': weather.chaosT = 0; endWeather(); break;
+    case 'weather': if (WEATHER[m.id]) { const d = clamp(left ?? (+m.t || WEATHER[m.id].dur), 5, 600); weather.chaosT = 0; startWeather(m.id, d); weather.override = Date.now() + d * 1000; } break;
+    case 'chaos': weather.chaosT = clamp(left ?? 120, 1, 120); weather.chaos = 0; weather.override = Date.now() + weather.chaosT * 1000; toast('Weather chaos! A new weather every 15 s' + by); break;
+    case 'clear': weather.chaosT = 0; endWeather(); weather.override = Date.now() + clamp(left ?? 120, 1, 600) * 1000; break;
     case 'mutate': if (m.el === null || m.el === 'all' || ELEMENT[m.el]) mutateAll(m.el); break;
-    case 'luck': weather.luck = 10; weather.luckT = clamp(+m.t || 180, 5, 600); toast('Luck ×10: rare eggs and mutations are 10× likelier' + by); break;
+    case 'luck': weather.luck = 10; weather.luckT = clamp(left ?? (+m.t || 180), 1, 600); toast('Luck ×10: rare eggs and mutations are 10× likelier' + by); break;
     case 'refresh': eggRefresh(); break;
     case 'egg': if (AURA[m.aura]) eggRefresh(m.aura); break;
     case 'eggrain': eggRain(14); break;
-    case 'event': adminAbuse(from); break;
+    case 'event': if (left === null || left > 115) adminAbuse(from); else { weather.luck = 10; weather.luckT = left; weather.chaosT = left; weather.chaos = 0; } break;
     case 'kraken': startRaid(); break;
     case 'spin': state.wheel.spins++; toast('+1 Tide Wheel spin' + by); save(); break;
     case 'sync':   // catch a late joiner up on what the admin has running
@@ -70376,7 +70402,20 @@ function runAction(m, from = '') {
       break;
   }
 }
-function act(m) { runAction(m); if (net.mode === 'claude') net.room?.emit('abuse', m).catch(() => {}); }   // ours runs here; everyone else's arrives as an event
+const WORLD_TIMED = { weather: 'sky', clear: 'sky', chaos: 'sky', luck: 'luck', event: 'event' }, worldActs = {};
+function act(m) {   // ours runs here; everyone else's arrives as an event
+  const len = { weather: clamp(+m.t || WEATHER[m.id]?.dur || 60, 5, 600), clear: 120, chaos: 120, luck: clamp(+m.t || 180, 5, 600), event: 120 }[m.a];
+  if (len) { m = { ...m, until: Date.now() + len * 1000 }; worldActs[WORLD_TIMED[m.a]] = m; }
+  runAction(m); worldEmit('abuse', m).catch(() => {});
+  if (len) publishWorld();
+}
+function applyWorld(w, from) {   // a late joiner takes on the admin's weather, luck and chaos that are still running
+  for (const a of Array.isArray(w?.acts) ? w.acts.slice(0, 6) : []) if (a && WORLD_TIMED[a.a] && +a.until > Date.now()) { worldActs[WORLD_TIMED[a.a]] = a; runAction(a, from); }
+}
+function publishWorld() {   // what the admin has running, kept on the server for players who join later
+  const acts = Object.values(worldActs).filter(a => a.until > Date.now());
+  worldEmit('world', { acts }, { retain: true }).catch(() => {});
+}
 function mutateAll(el) {
   state.pedestals.forEach((s, i) => {
     if (s?.kind !== 'pet') return;
@@ -70414,16 +70453,23 @@ function announce(text, from) { showWarning('announce', text, from === 'You' ? '
 function sendAnnouncement() {
   const text = cleanText($('adminMsg').value); if (!text) return;
   announce(text, 'You');
-  if (net.mode === 'claude') net.room?.emit('announce', { text }).catch(() => toast('Message not sent: you are offline'));
-  else toast('Announcements reach other players only in the Claude version');
+  worldEmit('announce', { text }).catch(() => toast('Message not sent: you are offline'));
   $('adminMsg').value = '';
 }
 function renderAdmin() {
   $('adminBody').innerHTML = ADMIN.map(([title, btns], si) => `<section><h4>${title}</h4><div>${btns.map(([label, action, color, on], bi) =>
     `<button data-s="${si}" data-b="${bi}" class="${on && on() ? 'on' : ''}${typeof action === 'object' ? ' world' : ''}"${color ? ` style="--c:${color}"` : ''}>${label}</button>`).join('')}</div></section>`).join('');
 }
-function toggleAdmin(open = $('admin').hidden) {
-  if (open && net.hosted && !net.owner) return;   // the shared version: owner only
+async function ownerOnly() {   // the Claude version checks the owner; everywhere else the owner code, asked once per device
+  if (net.hosted) return net.owner;
+  if (ownerSig.key) return true;
+  const code = prompt('Owner code (only the game owner has it):'); if (!code) return false;
+  if (!await unlockOwner(code)) { toast('That owner code is not right'); return false; }
+  toast('Owner code accepted on this device'); return true;
+}
+async function toggleDev(open = dev.hidden) { if (open && !await ownerOnly()) return; dev.hidden = !open; }
+async function toggleAdmin(open = $('admin').hidden) {
+  if (open && !await ownerOnly()) return;
   $('admin').hidden = !open; if (open) { renderAdmin(); updateAdminHud(true); }
 }
 $('adminBody').addEventListener('click', e => {
@@ -70441,7 +70487,7 @@ function updateAdminHud(now = false) {
   if ($('admin').hidden || (!now && (adminHudT -= 1 / 60) > 0)) return; adminHudT = .25;
   const W = weather.cur, n = net.peers.length;
   $('adminStatus').textContent = (W ? `${W.icon} ${W.name} · ${fmtTime(weather.t)}` : `Clear · next weather in ${fmtTime(weather.next)}`) + (weather.luck > 1 ? ` · Luck ×${weather.luck} ${fmtTime(weather.luckT)}` : '');
-  $('adminReach').textContent = net.mode === 'public' ? '🏠 World actions only change your own game here. They reach everyone only in the Claude version.' : net.room ? (net.connected ? `🌍 World actions reach ${n} player${n === 1 ? '' : 's'} online (you included)` : '🌍 Reconnecting to the world…') : '🏠 Local copy: world actions only change your own game. Play the shared link to reach everyone.';
+  $('adminReach').textContent = net.room ? (net.connected ? `🌍 World actions reach ${n} player${n === 1 ? '' : 's'} online (you included)` : '🌍 Reconnecting to the world…') : '🏠 Local copy: world actions only change your own game. Play the shared link to reach everyone.';
 }
 
 // ------------------------------------------------------------ online: who's playing right now (the shared Claude artifact only)
@@ -70450,6 +70496,37 @@ function updateAdminHud(now = false) {
 // Admin world actions and announcements never travel this way: only the Claude-hosted game can prove who the owner is.
 const MQ = { root: 'clawd-egg-heist/v1/', lib: 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
   brokers: ['wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], stale: 45000 };
+// Outside Claude nobody can prove who they are, so admin actions and announcements carry a signature made with the owner code
+// (a private key only the owner has). Every copy checks it against this public key and ignores anything unsigned, forged or stale.
+const OWNER_PUB = { kty: 'EC', crv: 'P-256', x: 'oED2aTLzdmhWM1NjCz3F8wYfHQ_EUXbCEBIhruKlt7Y', y: '9TRbEpMnza40p4D5S9d5KtU5P5_SuJ5aiEcf8MbO1Dc' };
+const SIG_ALG = { name: 'ECDSA', hash: 'SHA-256' }, OWNER_CODE_KEY = 'clawdOwnerCode', ownerSig = { key: null, pub: null };
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const ownerPub = async () => ownerSig.pub ||= await crypto.subtle.importKey('jwk', OWNER_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+async function unlockOwner(code) {   // true when the code is the owner's private key; remembered on this device
+  try {
+    const key = await crypto.subtle.importKey('jwk', { ...OWNER_PUB, d: String(code).trim() }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+    const probe = new TextEncoder().encode('clawd-owner-check');
+    if (!await crypto.subtle.verify(SIG_ALG, await ownerPub(), await crypto.subtle.sign(SIG_ALG, key, probe), probe)) return false;
+    ownerSig.key = key; if (!net.hosted) net.owner = true;
+    try { localStorage.setItem(OWNER_CODE_KEY, String(code).trim()); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+async function signedEmit(topic, data, room = net.room, opts) {
+  const ts = Date.now(), sig = b64u(await crypto.subtle.sign(SIG_ALG, ownerSig.key, new TextEncoder().encode(JSON.stringify([topic, data, ts]))));
+  return room.emit(topic, { data, ts, sig }, opts);
+}
+async function ownerSigned(topic, msg, maxAge = 120000) {   // the payload, if the owner really sent it (within maxAge ms)
+  const d = msg?.data;
+  if (!d || typeof d.sig !== 'string' || !(Math.abs(Date.now() - +d.ts) < maxAge)) return null;
+  try { return await crypto.subtle.verify(SIG_ALG, await ownerPub(), unb64u(d.sig), new TextEncoder().encode(JSON.stringify([topic, d.data, d.ts]))) ? d.data : null; } catch (e) { return null; }
+}
+function worldEmit(topic, data, opts) {   // send an admin action, announcement or world state to every player online
+  if (net.mode === 'claude' && net.room) return net.room.emit(topic, data);
+  if (net.mode === 'public' && net.room && ownerSig.key) return signedEmit(topic, data, net.room, opts);
+  return Promise.reject(new Error('offline'));
+}
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
 function localPlayerId() {   // a lasting id for this browser, like an account
   const make = () => 'u' + Math.random().toString(36).slice(2, 12);
@@ -70508,7 +70585,7 @@ function publicRoom(conn, name) {
     onPeers: f => { peerFns.push(f); setTimeout(() => f({ peers: list(), joined: list(), left: [] })); },
     onConnection: f => { conFns.push(f); f(online()); },
     on: (topic, f) => { (handlers[topic] ||= []).push(f); },
-    emit: async (topic, data) => { pub(base + 'e/' + topic, JSON.stringify({ by: me, peer: peerId, mid: Math.random().toString(36).slice(2), data })); },
+    emit: async (topic, data, opts) => { pub(base + 'e/' + topic, JSON.stringify({ by: me, peer: peerId, mid: Math.random().toString(36).slice(2), data }), { retain: !!opts?.retain }); },   // retained: newcomers get it on joining
     join: async n => { if (!/^[a-z0-9-]{1,40}$/.test(n)) throw new Error('bad room'); return publicRoom(conn, n); },
     leave: async () => {
       alive = false; clearInterval(beat); clearTimeout(sendTimer);
@@ -70542,23 +70619,30 @@ async function renderOnline() {
 }
 async function initNet() {
   renderOnline();
+  if (!net.hosted) { let saved = null; try { saved = localStorage.getItem(OWNER_CODE_KEY); } catch (e) {} if (saved) await unlockOwner(saved); }   // the owner's own devices stay unlocked
   let room = null, user = null;
   if (net.hosted) { [room, user] = await Promise.all([claude.use('room'), claude.use('user')]); net.mode = 'claude'; }
   else {   // GitHub Pages, any other site or the file itself: play online through the public broker
     net.mode = 'connecting'; loadSocial(); renderOnline();
     const pub = await openPublicRoom(); net.mode = pub ? 'public' : 'offline'; if (pub) ({ room, user } = pub);
   }
-  net.user = user; net.owner = net.mode === 'claude' && user ? await user.isOwner() : false;
+  net.user = user; net.owner = net.mode === 'claude' && user ? await user.isOwner() : !!ownerSig.key;
   social.me = user ? await user.id() : null; loadSocial();
   if (social.me) net.names[social.me] = (await user.profiles([social.me]))[social.me]?.name || '';
   if (!room) { renderOnline(); return; }
   net.room = room;
-  if (net.mode === 'claude') room.on('abuse', async msg => { if (!msg.sameTab && msg.kind === 'viewer') runAction(msg.data, (await nameOf(msg.by)) || 'Admin'); });
-  if (net.mode === 'claude') room.on('announce', async msg => { if (msg.sameTab || msg.kind !== 'viewer') return; const text = cleanText(msg.data?.text); if (text) announce(text, await nameOf(msg.by)); });
+  if (net.mode === 'claude') {   // the platform only lets the owner send these topics
+    room.on('abuse', async msg => { if (!msg.sameTab && msg.kind === 'viewer') runAction(msg.data, (await nameOf(msg.by)) || 'Admin'); });
+    room.on('announce', async msg => { if (msg.sameTab || msg.kind !== 'viewer') return; const text = cleanText(msg.data?.text); if (text) announce(text, await nameOf(msg.by)); });
+    room.on('world', async msg => { if (!msg.sameTab && msg.kind === 'viewer') applyWorld(msg.data, (await nameOf(msg.by)) || 'Admin'); });
+  } else {   // the public server lets anyone send, so only owner-signed messages count
+    room.on('abuse', async msg => { const m = await ownerSigned('abuse', msg); if (m && typeof m === 'object') runAction(m, peerName(lobbyPeer(msg.by)) || 'Admin'); });
+    room.on('announce', async msg => { const m = await ownerSigned('announce', msg), text = cleanText(m?.text); if (text) announce(text, peerName(lobbyPeer(msg.by)) || 'Admin'); });
+    room.on('world', async msg => { const m = await ownerSigned('world', msg, Infinity); if (m) applyWorld(m, 'Admin'); });
+  }
   room.onPeers(ch => {
     net.peers = ch.peers.filter(p => p.kind === 'viewer'); renderOnline(); onLobbyPeers();
-    if (net.owner && ch.joined.some(p => !p.isMe) && (weather.cur || weather.luck > 1 || weather.chaosT > 0))   // catch newcomers up
-      room.emit('abuse', { a: 'sync', w: weather.cur?.id ?? null, t: weather.t, luckT: weather.luckT, chaosT: weather.chaosT }).catch(() => {});
+    if (net.owner && ch.joined.some(p => !p.isMe) && Object.values(worldActs).some(a => a.until > Date.now())) publishWorld();   // catch newcomers up
   });
   room.onConnection(c => { net.connected = c; renderOnline(); if (c) publishSocial(); });
   publishSocial();
@@ -71113,7 +71197,7 @@ const nameTag = makeLabel('', '', { scale: 2.4 }); clawd.root.add(nameTag); let 
 updateTreadmills(); updateGates(0);
 syncPedestalCount(); pedViews.forEach((_, i) => { if (i < pedestalCount()) refreshPedestal(i); });
 syncHeld();
-window.game = { sound: { SFX, MUS, AU, buildSong, musicTheme, setMusic, setMuted, ctx: () => actx }, heistCandidate, rivalThink, auraRank, makeEggMesh, raid, startRaid, endRaid, spinWheel, applyWheel, WHEEL, grantSpecial, toggleWheel, SPECIAL_PETS, social, joinParty, startParty, leaveParty, acceptFriend, addFriend, setNick, toggleSocial, renderSocial, initNet, net, runAction, announce, renderOnline, weather, startWeather, endWeather, mutateTick, admin, toggleAdmin, ADMIN, buildPet, toggleIndex, petThumb, recordIndex, toggleSlow, walkSpeed, chaseSpeed, state: () => state, player, gates, treadmills, nests, worldEggs, pedViews, interact, sell: () => sell(), refreshPedestal, petIncome, guardians, guardianOf, rivals, swing, startHunt, flingRival, snipDance, lockBase, toBase, equip, clawd, guardianStat, carryStat, threat, dash, moveSpeed, simulateHatches, BIOMES, EGGS, PETS, eggRefresh, cycle, showWarning };
+window.game = { world: { scheduledWeather, followSchedule, cycleIndex, cycle, act, applyWorld, worldActs, toggleDev }, owner: { unlockOwner, ownerSigned, signedEmit, ownerSig }, sound: { SFX, MUS, AU, buildSong, musicTheme, setMusic, setMuted, ctx: () => actx }, heistCandidate, rivalThink, auraRank, makeEggMesh, raid, startRaid, endRaid, spinWheel, applyWheel, WHEEL, grantSpecial, toggleWheel, SPECIAL_PETS, social, joinParty, startParty, leaveParty, acceptFriend, addFriend, setNick, toggleSocial, renderSocial, initNet, net, runAction, announce, renderOnline, weather, startWeather, endWeather, mutateTick, admin, toggleAdmin, ADMIN, buildPet, toggleIndex, petThumb, recordIndex, toggleSlow, walkSpeed, chaseSpeed, state: () => state, player, gates, treadmills, nests, worldEggs, pedViews, interact, sell: () => sell(), refreshPedestal, petIncome, guardians, guardianOf, rivals, swing, startHunt, flingRival, snipDance, lockBase, toBase, equip, clawd, guardianStat, carryStat, threat, dash, moveSpeed, simulateHatches, BIOMES, EGGS, PETS, eggRefresh, cycle, showWarning };
 window.simulateHatches = simulateHatches;
 setInterval(save, 3000);
 addEventListener('beforeunload', save);
