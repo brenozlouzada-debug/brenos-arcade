@@ -5396,42 +5396,173 @@ Chat.input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key ===
 $('#chatBtn').addEventListener('click', () => { Chat.open(); $('#chatBtn').blur(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'tmsg' && e.key === 'Enter') { Trade.chat(e.target.value); e.target.value = ''; } });
 
-/* ---------- online play: real people on the same online server (python3 online_server.py) ---------- */
-// The server only passes messages along; everyone's save stays in their own browser. Other players show up next to the
+/* ---------- online play: real people in your world ---------- */
+// Two ways to connect, picked automatically:
+//  · the game's own online server (python3 online_server.py), when the page was opened from it: everyone on it plays together
+//  · a free public relay (MQTT over secure WebSockets) everywhere else, like GitHub Pages or a file opened straight from disk:
+//    everyone who types the same room code plays together, from anywhere
+// Either way the relay only passes messages along; every save stays in its own browser. Other players show up next to the
 // AI players wherever you are, with their aura, emotes, chat bubbles and big rolls.
 const ONLINE_KEY = 'clawds-rng.online.v1', ONLINE_COLS = ['#d97757', ...BOT_PALS.map(p => p.body)];
 const onlinePal = col => BOT_PALS.find(p => p.body === col) || { body: col, light: mixHex(col, '#ffffff', .35), shade: mixHex(col, '#000000', .3) };
+const ON_HEX = /^#[0-9a-fA-F]{6}$/, ON_ID = /^[a-z0-9]{4,16}$/, ON_KEY = /^[a-z0-9@]{1,40}$/, ON_EMOTES = ['wave', 'spin', 'dance', 'flex'];
+const cleanRoom = r => String(r || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || 'lobby';
+const cleanOnlineName = n => String(n || '').replace(/[^\w \-.!?#]/g, '').slice(0, 16).trim() || 'Crab';
+// what another player sends about themselves, clamped to sane ranges (the relay passes along anything, so check it all)
+function cleanOnlineState(s) {
+  if (!s || typeof s !== 'object') return {};
+  const num = (k, lo, hi, d = 0) => typeof s[k] === 'number' && isFinite(s[k]) ? clamp(s[k], lo, hi) : d;
+  return { x: num('x', -1400, 1400), z: num('z', 0, 1, .5), dir: num('dir', -1, 1, 1) >= 0 ? 1 : -1, mv: !!s.mv, walk: num('walk', 0, 1e6), hover: num('hover', 0, 200),
+    lift: num('lift', 0, 2), open: num('open', 0, 1), key: typeof s.key === 'string' && ON_KEY.test(s.key) ? s.key : null, emote: ON_EMOTES.includes(s.emote) ? s.emote : null };
+}
+
+// ---- a tiny MQTT 3.1.1 client: just enough to connect, subscribe and publish small JSON messages ----
+const MQTT_BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const mqEnc = new TextEncoder(), mqDec = new TextDecoder();
+const mqStr = s => { const b = typeof s === 'string' ? mqEnc.encode(s) : s; return [b.length >> 8, b.length & 255, ...b]; };
+const mqPkt = (head, body) => { const out = [head]; let n = body.length; do { let d = n % 128; n = Math.floor(n / 128); if (n) d |= 128; out.push(d); } while (n); return new Uint8Array([...out, ...body]); };
+function mqttConnect(url, clientId, will, onMsg, onClose) {
+  return new Promise((resolve, reject) => {
+    let ws; try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return reject(e); }
+    ws.binaryType = 'arraybuffer';
+    let buf = new Uint8Array(0), ready = false, ping = 0;
+    const late = setTimeout(() => { ws.close(); reject(new Error('timeout')); }, 7000);
+    const client = {
+      url,
+      sub(topic) { ws.send(mqPkt(0x82, [0, 1, ...mqStr(topic), 0])); },
+      pub(topic, obj) { if (ws.readyState === 1) ws.send(mqPkt(0x30, [...mqStr(topic), ...mqEnc.encode(JSON.stringify(obj))])); },
+      close() { clearInterval(ping); ready = false; if (ws.readyState === 1) ws.send(new Uint8Array([0xe0, 0])); ws.close(); },
+    };
+    ws.onopen = () => {
+      const body = [...mqStr('MQTT'), 4, 0x02 | (will ? 0x04 : 0), 0, 30, ...mqStr(clientId)];
+      if (will) body.push(...mqStr(will.topic), ...mqStr(mqEnc.encode(JSON.stringify(will.msg))));
+      ws.send(mqPkt(0x10, body));
+    };
+    ws.onmessage = e => {
+      const a = new Uint8Array(e.data), b = new Uint8Array(buf.length + a.length); b.set(buf); b.set(a, buf.length); buf = b;
+      // a frame can hold several packets, or part of one
+      while (buf.length >= 2) {
+        let len = 0, mul = 1, i = 1, d;
+        do { if (i >= buf.length) return; d = buf[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+        if (buf.length < i + len) return;
+        const type = buf[0] >> 4, body = buf.subarray(i, i + len); buf = buf.slice(i + len);
+        if (type === 2) {
+          clearTimeout(late);
+          if (body[1] !== 0) { ws.close(); return reject(new Error('refused')); }
+          ready = true; ping = setInterval(() => ws.readyState === 1 && ws.send(new Uint8Array([0xc0, 0])), 20000); resolve(client);
+        } else if (type === 3) {
+          const tl = body[0] << 8 | body[1], topic = mqDec.decode(body.subarray(2, 2 + tl));
+          let msg; try { msg = JSON.parse(mqDec.decode(body.subarray(2 + tl))); } catch { continue; }
+          onMsg(topic, msg);
+        }
+      }
+    };
+    ws.onerror = () => {};
+    ws.onclose = () => { clearTimeout(late); clearInterval(ping); if (!ready) reject(new Error('closed')); else { ready = false; onClose(); } };
+  });
+}
+
+// ---- way 1: the game's own online server ----
+const LocalNet = {
+  kind: 'local', id: null, token: null, es: null,
+  async post(path, body = {}) {
+    const r = await fetch(path, { method: 'POST', body: JSON.stringify({ id: this.id, token: this.token, ...body }) });
+    if (r.status === 404 && path !== '/mp/trade') Online.lost();
+    return r.json().catch(() => ({ ok: false }));
+  },
+  async open(name, color, s) {
+    const r = await fetch('/mp/join', { method: 'POST', body: JSON.stringify({ name, color, s }) }), j = await r.json();
+    if (!j.ok) throw new Error(j.msg || 'Could not join.');
+    this.id = j.id; this.token = j.token;
+    for (const p of j.players) Online.upsert(p);
+    this.es?.close();
+    const es = this.es = new EventSource(`/mp/stream?id=${encodeURIComponent(this.id)}&token=${encodeURIComponent(this.token)}`);
+    es.onmessage = e => { try { Online.onMsg(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+    // while the browser retries a dropped stream, hide the other players instead of leaving them frozen in place
+    es.onerror = () => { if (es !== this.es) return; if (es.readyState === EventSource.CLOSED) Online.lost(); else { Online.peers.clear(); Online.refresh(true); } };
+    return { id: j.id, name: j.name };
+  },
+  state(s) { return this.post('/mp/state', { s }); },
+  chat(text) { return this.post('/mp/chat', { text }).then(j => { if (j.msg === 'slow down') toast('Slow down a little, your message was not sent online.', 'bad'); }); },
+  roll(key) { return this.post('/mp/roll', { key }); },
+  trade(to, m) { return this.post('/mp/trade', { to, m }); },
+  leave() { if (this.id) navigator.sendBeacon?.('/mp/leave', JSON.stringify({ id: this.id, token: this.token })); },
+  close() { this.es?.close(); this.es = null; this.id = this.token = null; },
+};
+
+// ---- way 2: a public relay, one topic per room plus a private one per player for trades ----
+const RelayNet = {
+  kind: 'relay', id: null, mq: null, base: '', me: null, lastChat: 0,
+  async open(name, color, s) {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(16).padStart(2, '0')).join('');
+    this.base = `clawdsrng/v1/${cleanRoom(Online.prefs.room)}`; this.me = { id, name, color };
+    // the relay tells everyone we left if the connection just drops (a closed tab, lost Wi-Fi)
+    const will = { topic: this.base + '/all', msg: { t: 'leave', ...this.me } };
+    let mq = null;
+    for (const url of MQTT_BROKERS) {
+      try { mq = await mqttConnect(url, 'clawd-' + id, will, (topic, m) => this.receive(topic, m, mq), () => { if (this.mq === mq) Online.lost(); }); break; } catch {}
+    }
+    if (!mq) throw new Error("Couldn't reach the online relay. Check your internet connection and try again.");
+    this.mq = mq; this.id = id;
+    mq.sub(this.base + '/all'); mq.sub(`${this.base}/to/${id}`);
+    mq.pub(this.base + '/all', { t: 'join', ...this.me, s });
+    return { id, name };
+  },
+  receive(topic, m, mq) {
+    if (mq !== this.mq || !m || typeof m !== 'object' || m.id === this.id || !ON_ID.test(m.id || '')) return;
+    const who = { id: m.id, name: cleanOnlineName(m.name), color: ON_HEX.test(m.color || '') ? m.color : '#d97757' };
+    if (topic.endsWith('/to/' + this.id)) { if (m.t === 'trade' && m.m && typeof m.m === 'object') Online.onMsg({ t: 'trade', ...who, m: m.m }); return; }
+    if (m.t === 'state' || m.t === 'join') {
+      const isNew = !Online.peers.has(m.id);
+      Online.upsert({ ...who, s: cleanOnlineState(m.s) });
+      if (m.t === 'join') { Online.onMsg({ t: 'join', ...who }); Online.sendT = 0; }  // say hi back right away so they see us
+      else if (isNew) Online.refresh(true);
+    } else if (m.t === 'leave') { if (Online.peers.has(m.id)) Online.onMsg({ t: 'leave', ...who }); }
+    else if (m.t === 'chat') { const text = String(m.text || '').trim().slice(0, 120); if (text) Online.onMsg({ t: 'chat', ...who, text }); }
+    else if (m.t === 'roll') { if (typeof m.key === 'string' && ON_KEY.test(m.key)) Online.onMsg({ t: 'roll', ...who, key: m.key }); }
+  },
+  pub(msg) { this.mq?.pub(this.base + '/all', { ...msg, ...this.me }); return Promise.resolve({ ok: true }); },
+  state(s) { return this.pub({ t: 'state', s }); },
+  chat(text) {
+    const now = performance.now(); if (now - this.lastChat < 400) { toast('Slow down a little, your message was not sent online.', 'bad'); return Promise.resolve(); }
+    this.lastChat = now; return this.pub({ t: 'chat', text });
+  },
+  roll(key) { return this.pub({ t: 'roll', key }); },
+  trade(to, m) { this.mq?.pub(`${this.base}/to/${to}`, { t: 'trade', ...this.me, m }); return Promise.resolve({ ok: true }); },
+  leave() { if (this.mq) { this.pub({ t: 'leave' }); } },
+  close() { const mq = this.mq; this.mq = null; this.id = null; mq?.close(); },
+};
+
 const Online = {
-  avail: null, checking: false, status: 'off', id: null, token: null, name: '', es: null, peers: new Map(), sendT: 0, busy: false, retry: 0, retryT: null, err: '',
-  prefs: (() => { const d = { name: 'Clawd', color: '#d97757', auto: false }; try { return { ...d, ...JSON.parse(localStorage.getItem(ONLINE_KEY) || '{}') }; } catch { return d; } })(),
+  avail: null, checking: false, status: 'off', net: null, id: null, name: '', peers: new Map(), sendT: 0, beatT: 0, lastSent: '', busy: false, retry: 0, retryT: null, err: '',
+  prefs: (() => { const d = { name: 'Clawd', color: '#d97757', auto: false, room: 'lobby' }; try { return { ...d, ...JSON.parse(localStorage.getItem(ONLINE_KEY) || '{}') }; } catch { return d; } })(),
   savePrefs() { try { localStorage.setItem(ONLINE_KEY, JSON.stringify(this.prefs)); } catch {} },
   get on() { return this.status === 'on'; },
-  // is this copy of the game being served by the online server?
+  get relay() { return this.avail?.relay; },
+  // was this copy opened from the online server? If not, the public relay is used instead
   async check() {
     if (this.checking) return this.avail; this.checking = true;
-    try { const r = await fetch('/mp/ping', { cache: 'no-store' }), j = r.ok ? await r.json() : null; this.avail = j && j.ok ? j : false; }
-    catch { this.avail = false; }
+    let j = null;
+    if (/^https?:$/.test(location.protocol)) try { const r = await fetch('/mp/ping', { cache: 'no-store' }); j = r.ok && /json/.test(r.headers.get('content-type') || '') ? await r.json() : null; } catch {}
+    this.avail = j && j.ok ? j : { relay: true };
     this.checking = false; this.refresh(true); return this.avail;
   },
   myState() {
-    return { x: Clawd.x, z: Clawd.z, dir: Clawd.dir, mv: Clawd.moving, walk: Clawd.walk % 1e6, hover: Clawd.hover, lift: Clawd.lift, open: Clawd.open, key: D.equipped || null, emote: Clawd.emote?.type || null };
-  },
-  async post(path, body = {}) {
-    const r = await fetch(path, { method: 'POST', body: JSON.stringify({ id: this.id, token: this.token, ...body }) });
-    if (r.status === 404) this.lost();
-    return r.json().catch(() => ({ ok: false }));
+    return { x: Math.round(Clawd.x), z: Math.round(Clawd.z * 1000) / 1000, dir: Clawd.dir, mv: Clawd.moving, walk: Math.round((Clawd.walk % 1e6) * 100) / 100, hover: Math.round(Clawd.hover),
+      lift: Math.round(Clawd.lift * 100) / 100, open: Math.round(Clawd.open * 100) / 100, key: D.equipped || null, emote: Clawd.emote?.type || null };
   },
   async connect() {
     if (this.status !== 'off') return;
     clearTimeout(this.retryT); this.status = 'connecting'; this.err = ''; this.refresh(true);
     try {
-      const r = await fetch('/mp/join', { method: 'POST', body: JSON.stringify({ name: this.prefs.name, color: this.prefs.color, s: this.myState() }) }), j = await r.json();
-      if (!j.ok) throw new Error(j.msg || 'Could not join.');
-      this.id = j.id; this.token = j.token; this.name = j.name; this.peers.clear();
-      for (const p of j.players) this.upsert(p);
-      this.listen(); this.status = 'on'; this.retry = 0; this.prefs.auto = true; this.savePrefs();
-      const n = this.peers.size;
-      feed(`<span style="color:#7ee081">[Online]</span> You're online as <b style="color:${this.prefs.color}">${esc(this.name)}</b>. ${n ? `${n} other player${n > 1 ? 's are' : ' is'} here.` : 'Nobody else is on yet.'}`);
+      if (!this.avail) await this.check();
+      const net = this.relay ? RelayNet : LocalNet;
+      this.peers.clear();
+      const j = await net.open(cleanOnlineName(this.prefs.name), this.prefs.color, this.myState());
+      this.net = net; this.id = j.id; this.name = j.name; this.lastSent = '';
+      this.status = 'on'; this.retry = 0; this.prefs.auto = true; this.savePrefs();
+      const n = this.peers.size, where = this.relay ? ` in room <b>${esc(cleanRoom(this.prefs.room))}</b>` : '';
+      feed(`<span style="color:#7ee081">[Online]</span> You're online as <b style="color:${this.prefs.color}">${esc(this.name)}</b>${where}. ${n ? `${n} other player${n > 1 ? 's are' : ' is'} here.` : this.relay ? 'Anyone in the same room shows up as they join.' : 'Nobody else is on yet.'}`);
       toast(`Online as <b>${esc(this.name)}</b>`, 'good'); Sfx.click();
     } catch (e) {
       this.status = 'off'; this.err = e instanceof TypeError ? 'Could not reach the online server.' : e.message;
@@ -5439,25 +5570,18 @@ const Online = {
     }
     this.refresh(true);
   },
-  listen() {
-    this.es?.close();
-    const es = this.es = new EventSource(`/mp/stream?id=${encodeURIComponent(this.id)}&token=${encodeURIComponent(this.token)}`);
-    es.onmessage = e => { try { this.onMsg(JSON.parse(e.data)); } catch (err) { console.error(err); } };
-    // while the browser retries a dropped stream, hide the other players instead of leaving them frozen in place
-    es.onerror = () => { if (es !== this.es) return; if (es.readyState === EventSource.CLOSED) this.lost(); else { this.peers.clear(); this.refresh(true); } };
-  },
   // the connection dropped (the server restarted, the Wi-Fi blipped, or we timed out): rejoin, waiting longer each try
   lost() {
     if (this.status !== 'on') return;
-    this.es?.close(); this.es = null; this.id = this.token = null; this.peers.clear(); this.status = 'off';
+    this.net?.close(); this.net = null; this.id = null; this.peers.clear(); this.status = 'off';
     feed('<span style="color:#ff8a80">[Online]</span> Lost the connection. Reconnecting…');
     this.again(); this.refresh(true);
   },
   again() { clearTimeout(this.retryT); this.retryT = setTimeout(() => this.connect(), Math.min(15000, 1500 * 2 ** this.retry++)); },
-  leave() { if (this.id) navigator.sendBeacon?.('/mp/leave', JSON.stringify({ id: this.id, token: this.token })); },
+  leave() { this.net?.leave(); },
   disconnect() {
     clearTimeout(this.retryT); this.prefs.auto = false; this.savePrefs(); this.leave();
-    this.es?.close(); this.es = null; this.id = this.token = null; this.peers.clear();
+    this.net?.close(); this.net = null; this.id = null; this.peers.clear();
     if (this.status === 'on') feed('<span style="color:#7ee081">[Online]</span> You went offline.');
     this.status = 'off'; this.err = ''; this.refresh(true);
   },
@@ -5470,6 +5594,7 @@ const Online = {
         emote: null, lastEmote: null, key: undefined, fx: new AuraFX(null), bubble: null, pop: null, s: {} };
       this.peers.set(p.id, q);
     }
+    q.seen = performance.now();
     const s = q.s = p.s || {};
     q.tx = s.x ?? q.tx; q.tz = s.z ?? q.tz; q.dir = s.dir || q.dir; q.moving = !!s.mv;
     if (s.key !== q.key) { q.key = s.key; q.fx = new AuraFX(auraOf(s.key)); }
@@ -5498,12 +5623,20 @@ const Online = {
     }
   },
   update(dt) {
+    if (this.on) this.beatT -= dt;
     if (this.on && (this.sendT -= dt) <= 0 && !this.busy) {
-      this.sendT = .1; this.busy = true;
-      this.post('/mp/state', { s: this.myState() }).catch(() => { this.sendT = 2; }).finally(() => { this.busy = false; });  // server unreachable: try less often
+      // through the relay, only send when something changed (plus a heartbeat), to keep traffic small
+      const s = this.myState(), txt = JSON.stringify(s);
+      this.sendT = this.relay ? .12 : .1;
+      if (!this.relay || txt !== this.lastSent || this.beatT <= 0) {
+        this.lastSent = txt; this.beatT = 2; this.busy = true;
+        this.net.state(s).catch(() => { this.sendT = 2; }).finally(() => { this.busy = false; });  // unreachable: try less often
+      }
     }
-    const f = 1 - Math.exp(-dt * 12);
+    const f = 1 - Math.exp(-dt * 12), now = performance.now();
     for (const q of this.peers.values()) {
+      // someone we stopped hearing from (no goodbye arrived) fades out after a while
+      if (now - q.seen > 9000) { this.peers.delete(q.id); this.refresh(true); continue; }
       const s = q.s, px = q.x;
       if (Math.abs(q.tx - q.x) > 500) q.x = q.tx; else q.x = lerp(q.x, q.tx, f);
       q.z = lerp(q.z, q.tz, f); q.vx = dt > 0 ? (q.x - px) / dt : 0;
@@ -5529,17 +5662,15 @@ const Online = {
     toast(`<b style="color:${q.color}">${esc(q.name)}</b> · real player · ${a ? `wearing ${auraNameHTML(a, 13)} <span class="meta">${oneIn(a)}</span>` : 'no aura on'}`);
     Clawd.dir = Math.sign(q.x - Clawd.x) || Clawd.dir; Clawd.doEmote('wave');
   },
-  chat(text) {
-    if (!this.on) return;
-    this.post('/mp/chat', { text }).then(j => { if (j.msg === 'slow down') toast('Slow down a little, your message was not sent online.', 'bad'); }).catch(() => {});
-  },
+  chat(text) { if (this.on) this.net.chat(text).catch(() => {}); },
   // rolls of 1 in 1,000 or rarer show up for everyone online
-  rolled(key) { const a = auraOf(key); if (this.on && a && a.rarity >= 1000) this.post('/mp/roll', { key }).catch(() => {}); },
+  rolled(key) { const a = auraOf(key); if (this.on && a && a.rarity >= 1000) this.net.roll(key).catch(() => {}); },
+  trade(to, m) { return this.on ? this.net.trade(to, m) : Promise.resolve(); },
   // keep the Online button and the panel up to date; the panel is only redrawn when something it lists changed
   refresh(panel) {
     const b = $('#onlineBtn'), on = this.on;
     b.classList.toggle('on', on); b.querySelector('em').textContent = on ? `${this.peers.size + 1} ON` : this.status === 'connecting' ? '…' : 'OFF';
-    if (panel && panelName === 'servers' && panelTab.servers === 'online' && document.activeElement?.id !== 'onlName') renderPanel();
+    if (panel && panelName === 'servers' && panelTab.servers === 'online' && !/^(onlName|onlRoom)$/.test(document.activeElement?.id || '')) renderPanel();
   },
 };
 /* ---------- trading with real players online ---------- */
@@ -5558,7 +5689,7 @@ const offerPts = o => slotsOf(o).reduce((v, s) => v + unitPts(s) * slotGet(o, s)
 const PTrade = {
   el: $('#trade'), card: $('#ptreq'), q: Promise.resolve(),
   peer: null, req: null, out: null, mine: null, theirs: null, theirInv: null, youOK: false, theyOK: null, count: 0, phase: '', phaseT: 0, myCheck: null, theirCheck: null, log: [],
-  send(id, m) { this.q = this.q.then(() => Online.post('/mp/trade', { to: id, m })).catch(() => {}); },
+  send(id, m) { this.q = this.q.then(() => Online.trade(id, m)).catch(() => {}); },
   busy() { return !!(this.peer || Trade.bot); },
   sig() { const p = { [Online.id]: ptCanon(this.mine), [this.peer.id]: ptCanon(this.theirs) }; return [Online.id, this.peer.id].sort().map(id => p[id]).join('|'); },
   reset() { this.youOK = false; this.theyOK = null; this.count = 0; this.phase = ''; this.myCheck = this.theirCheck = null; },
@@ -5707,22 +5838,22 @@ const PTrade = {
 document.addEventListener('keydown', e => { if (e.target.id === 'ptmsg' && e.key === 'Enter') { PTrade.chat(e.target.value); e.target.value = ''; } });
 function renderOnline() {
   const O = Online, A = O.avail;
-  if (A === null) { O.check(); return '<div class="meta">Looking for the online server…</div>'; }
-  if (!A) return `<div class="card"><b>Online play needs the online server</b>
-    <div class="meta">This copy of the game was opened without it. In the game folder, run:</div><div class="quick"><code>python3 online_server.py</code></div>
-    <div class="meta">Then open the address it prints (like <b>http://192.168.1.20:8765/clawds-rng.html</b>) on every computer, phone or tablet on the same Wi-Fi. Nothing to install, and each device keeps its own save.</div>
-    <div class="row"><button class="btn sbtn" data-act="onlcheck">Check again</button></div></div>`;
-  const on = O.on, row = (name, col, key) => `<div class="srvp"><span style="color:${col}">${name}</span><span>${key && auraOf(key) ? auraNameHTML(auraOf(key), 12) : '—'}</span></div>`;
-  const links = (A.addresses || []).map(a => `http://${a}:${A.port}/clawds-rng.html`);
-  return `<div class="meta" style="margin-bottom:10px">Play with real people. Everyone who opens the game from this online server shows up in your world next to the AI players, with their aura, emotes and chat. Click a player to trade with them. Rolls of 1 in 1,000 or rarer are announced to everyone. Your save stays on this device.</div>
+  if (A === null) { O.check(); return '<div class="meta">Getting online play ready…</div>'; }
+  const on = O.on, relay = !!A.relay, room = cleanRoom(O.prefs.room), row = (name, col, key) => `<div class="srvp"><span style="color:${col}">${name}</span><span>${key && auraOf(key) ? auraNameHTML(auraOf(key), 12) : '—'}</span></div>`;
+  const links = relay ? [] : (A.addresses || []).map(a => `http://${a}:${A.port}/clawds-rng.html`);
+  const page = /^https?:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname) ? location.href.split('#')[0] : '';
+  return `<div class="meta" style="margin-bottom:10px">Play with real people. ${relay ? 'Everyone who goes online with the same <b>room code</b> shows up in your world, from anywhere,' : 'Everyone who opens the game from this online server shows up in your world'} next to the AI players, with their aura, emotes and chat. Click a player to trade with them. Rolls of 1 in 1,000 or rarer are announced to everyone. Your save stays on this device.</div>
     <div class="card"><div class="crow"><b>${on ? `Online as <span style="color:${O.prefs.color}">${esc(O.name)}</span>` : O.status === 'connecting' ? 'Connecting…' : 'Offline'}</b><span class="srvkind" style="color:${on ? '#7ee081' : 'var(--muted)'}">${on ? '● ONLINE' : 'OFFLINE'}</span></div>
-      ${on ? '' : `<div class="row"><input id="onlName" class="onl-in" maxlength="16" value="${esc(O.prefs.name)}" placeholder="Your name" autocomplete="off"></div>
+      ${on ? (relay ? `<div class="meta">Room <b>${esc(room)}</b></div>` : '') : `<div class="row"><input id="onlName" class="onl-in" maxlength="16" value="${esc(O.prefs.name)}" placeholder="Your name" autocomplete="off"></div>
+      ${relay ? `<div class="row"><span class="meta">Room code</span><input id="onlRoom" class="onl-in" maxlength="20" value="${esc(room)}" placeholder="lobby" autocomplete="off" spellcheck="false"></div>` : ''}
       <div class="row">${ONLINE_COLS.map(c => `<button class="onl-col ${c === O.prefs.color ? 'on' : ''}" data-act="onlcol" data-c="${c}" style="background:${c}" title="Crab colour"></button>`).join('')}</div>`}
       ${O.err ? `<div class="meta" style="color:#ff8a80">${esc(O.err)}</div>` : ''}
       <div class="row">${on ? '<button class="btn sbtn" data-act="onloff">Go offline</button>' : `<button class="btn sbtn pri" data-act="onlgo" ${O.status === 'connecting' ? 'disabled' : ''}>Go online</button>`}</div></div>
-    <div class="card" style="margin-top:10px"><b>Players online (${on ? O.peers.size + 1 : A.players})</b>
-      ${on ? [row(`${esc(O.name)} (you)`, O.prefs.color, D.equipped), ...[...O.peers.values()].map(q => row(esc(q.name), q.color, q.key))].join('') : `<div class="meta">${A.players ? `${A.players} playing right now. Go online to join them.` : 'Nobody is online yet. Go online and invite someone.'}</div>`}</div>
-    ${links.length ? `<div class="card" style="margin-top:10px"><b>Invite people on your Wi-Fi</b><div class="meta">They open this in their browser:</div>${links.map(l => `<div class="quick"><code>${esc(l)}</code></div>`).join('')}
+    <div class="card" style="margin-top:10px"><b>Players online${on || !relay ? ` (${on ? O.peers.size + 1 : A.players})` : ''}</b>
+      ${on ? [row(`${esc(O.name)} (you)`, O.prefs.color, D.equipped), ...[...O.peers.values()].map(q => row(esc(q.name), q.color, q.key))].join('') + (relay && !O.peers.size ? '<div class="meta">Nobody else in this room yet. Share the room code!</div>' : '')
+        : `<div class="meta">${relay ? `Go online to see who's in room <b>${esc(room)}</b>.` : A.players ? `${A.players} playing right now. Go online to join them.` : 'Nobody is online yet. Go online and invite someone.'}</div>`}</div>
+    ${relay ? `<div class="card" style="margin-top:10px"><b>Invite people</b><div class="meta">Send them ${page ? 'this game' : 'the game'} and the room code <b>${esc(room)}</b>. Anyone with an internet connection can join, on any computer, phone or tablet. Make up your own room code to play with just your friends.</div>${page ? `<div class="quick"><code>${esc(page)}</code></div>` : ''}</div>`
+      : links.length ? `<div class="card" style="margin-top:10px"><b>Invite people on your Wi-Fi</b><div class="meta">They open this in their browser:</div>${links.map(l => `<div class="quick"><code>${esc(l)}</code></div>`).join('')}
       <div class="meta">Players outside your network need the port forwarded on your router, or the server running somewhere they can reach.</div></div>` : ''}`;
 }
 
@@ -5749,7 +5880,6 @@ document.addEventListener('click', e => {
     case 'ptaccept': PTrade.accept(); break;
     case 'ptcancel': PTrade.cancel(); break;
     case 'onloff': Online.disconnect(); break;
-    case 'onlcheck': Online.avail = null; renderPanel(); break;
     case 'onlcol': Online.prefs.color = t.dataset.c; Online.savePrefs(); renderPanel(); break;
     case 'tcoin': Trade.addMine('coins', t.dataset.n === 'all' ? 1e12 : +t.dataset.n); break;
     case 'task': Trade.ask(s); break;
@@ -7250,8 +7380,8 @@ $pbody.addEventListener('input', e => { if (e.target.dataset.key === 'vol') call
 $pbody.addEventListener('pointerup', e => { if (e.target.dataset.key === 'vol') e.target.blur(); });
 $('#pclose').addEventListener('click', closePanel);
 // online play: the name box, the Online button, and going back online on load if you were online last time
-$pbody.addEventListener('input', e => { if (e.target.id === 'onlName') { Online.prefs.name = e.target.value; Online.savePrefs(); } });
-$pbody.addEventListener('keydown', e => { if (e.target.id === 'onlName' && e.key === 'Enter') { e.target.blur(); Online.connect(); } });
+$pbody.addEventListener('input', e => { if (e.target.id === 'onlName' || e.target.id === 'onlRoom') { Online.prefs[e.target.id === 'onlName' ? 'name' : 'room'] = e.target.value; Online.savePrefs(); } });
+$pbody.addEventListener('keydown', e => { if ((e.target.id === 'onlName' || e.target.id === 'onlRoom') && e.key === 'Enter') { e.target.blur(); Online.connect(); } });
 $('#onlineBtn').addEventListener('click', () => { Sfx.init(); panelTab.servers = 'online'; if (panelName === 'servers') renderPanel(); else openPanel('servers'); $('#onlineBtn').blur(); });
 addEventListener('pagehide', () => Online.leave());
 Online.check().then(a => { if (a && Online.prefs.auto) Online.connect(); });
