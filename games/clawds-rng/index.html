@@ -89,6 +89,20 @@ body.shake #world{animation:shake .45s linear}
   -webkit-mask-image:radial-gradient(circle,#000 18%,transparent 68%);mask-image:radial-gradient(circle,#000 18%,transparent 68%)}
 #rtBurst.go{animation:rollBurst var(--bd,1s) cubic-bezier(.15,.8,.3,1) both}
 @keyframes rollBurst{0%{opacity:var(--bo,.8);transform:translate(-50%,-50%) scale(.2) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25) rotate(28deg)}}
+#rtWrap.cflick{animation:cflick .7s steps(1) both}
+@keyframes cflick{0%{filter:drop-shadow(-5px 0 0 #ff2bd6) drop-shadow(5px 0 0 #2be3ff)}20%{filter:drop-shadow(4px 0 0 #ff2bd6) drop-shadow(-4px 1px 0 #2be3ff)}40%{filter:drop-shadow(-3px 0 0 #ff2bd6) drop-shadow(3px 0 0 #2be3ff)}60%{filter:drop-shadow(2px 0 0 #ff2bd6) drop-shadow(-2px 0 0 #2be3ff)}80%{filter:drop-shadow(-1px 0 0 #ff2bd6) drop-shadow(1px 0 0 #2be3ff)}}
+#rolltext.cutrev #rtWrap{filter:drop-shadow(0 3px 0 rgba(0,0,0,.9)) drop-shadow(0 0 14px var(--glow,rgba(255,255,255,.4))) drop-shadow(0 0 32px var(--glow,rgba(255,255,255,.3)))}
+#rolltext.cutrev #rtName{-webkit-text-stroke:1px rgba(255,255,255,.35)}
+#rolltext.cutrev #rtTier{-webkit-text-stroke:1px currentColor;color:#fff !important;text-shadow:0 0 10px var(--tc2),0 0 22px var(--tc2),0 2px 0 #000}
+#rolltext.letters #rtName{animation:none !important;background:none !important}
+#rtName .lt{display:inline-block;background-clip:text;-webkit-background-clip:text;color:transparent;animation:ltDrop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ltDrop{0%{opacity:0;transform:translateY(-110%) scale(1.8)}100%{opacity:1;transform:none}}
+#rtRar.lock{animation:rarLock .45s ease-out}
+@keyframes rarLock{0%{transform:scale(1.45);filter:brightness(2.4)}100%{transform:none;filter:none}}
+#gban{position:fixed;top:12px;left:0;right:0;z-index:62;pointer-events:none;display:flex;justify-content:center;opacity:0}
+#gban span{padding:7px 22px;border-radius:999px;font-weight:900;letter-spacing:.12em;font-size:13px;background:rgba(8,10,16,.88);border:1px solid var(--gc);box-shadow:0 0 22px var(--gc);white-space:nowrap}
+#gban.go{animation:gban 4.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gban{0%{opacity:0;transform:translateX(60vw)}10%{opacity:1;transform:none}85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-60vw)}}
 #rtDim{position:fixed;inset:0;z-index:34;pointer-events:none;opacity:0;transition:opacity .35s;--dc:rgba(0,0,0,0);
   background:radial-gradient(ellipse 60% 45% at 50% 32%,transparent 30%,rgba(0,0,0,.55) 100%),radial-gradient(ellipse 70% 55% at 50% 32%,transparent 40%,var(--dc) 100%)}
 #rtDim.show{opacity:1}
@@ -292,13 +306,17 @@ body.chatting #feed{bottom:64px}
 .tchip.promise{border-style:dashed;border-color:rgba(255,200,61,.6);color:#ffe7a8}
 .srv{gap:7px} .srv.cur{border-color:var(--accent);background:rgba(217,119,87,.08)}
 .srvkind{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+.onl-in{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--text);font:600 13.5px Inter,sans-serif;outline:none}
+.onl-col{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;padding:0} .onl-col.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+#onlineBtn.on em{color:#7ee081}
 .srvp{font-size:11.5px;display:flex;justify-content:space-between;gap:6px;color:#dfe2ec} .srvp .aname{font-size:12.5px}
 .rsopt{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;cursor:pointer}
 .tmsg{flex:1;min-width:0;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;color:var(--text);font:inherit;font-size:12.5px;padding:7px 10px;user-select:text;-webkit-user-select:text}
 .tmsg:focus{outline:none;border-color:var(--accent)}
 .tfree{color:var(--ok);letter-spacing:.08em;margin-right:4px}
-#treq,#freq{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:50;padding:10px 14px;display:none;flex-direction:column;gap:8px;font-size:13px;min-width:260px}
-#treq.open,#freq.open{display:flex}
+#treq,#freq,#ptreq{position:fixed;top:118px;left:50%;transform:translateX(-50%);z-index:50;padding:10px 14px;display:none;flex-direction:column;gap:8px;font-size:13px;min-width:260px}
+#treq.open,#freq.open,#ptreq.open{display:flex}
+.npc.real{color:#7ee081;border-color:rgba(126,224,129,.5)} .tfair{font-size:12px;font-weight:700;padding:2px 18px 0}
 #freq{top:196px}
 .frow .fstat{font-size:11.5px} .frow .on{color:var(--ok)} .frow .here{color:#ffd23f} .frow .off{color:var(--muted)}
 .treqbar{height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden} .treqbar i{display:block;height:100%;width:100%;background:var(--accent)}
@@ -359,14 +377,17 @@ body.chatting #feed{bottom:64px}
   <button id="autoBtn" class="btn tog">Auto Roll<em>OFF</em></button>
   <button id="rollBtn" class="btn">Roll<div class="cd"></div></button>
   <button id="quickBtn" class="btn tog">Quick Roll<em>OFF</em></button>
+  <button id="timeBtn" class="btn tog">Time<em>AUTO</em></button>
   <button id="chatBtn" class="btn tog">Chat<em>ENTER</em></button>
+  <button id="onlineBtn" class="btn tog">Online<em>OFF</em></button>
 </div>
 
 <div id="feed"></div>
-<div id="help" class="glass"><b>WASD</b> / click ground to scuttle · <b>Space</b> roll<br><b>T</b> auto · <b>Q</b> quick · <b>E</b> interact · <b>Z</b> aura ability<br><b>I</b>/<b>X</b>/<b>C</b>/<b>B</b>/<b>P</b>/<b>M</b> panels · <b>J</b> servers · <b>Enter</b> chat<br><b>`</b> admin · <b>Esc</b> close</div>
+<div id="help" class="glass"><b>WASD</b> / click ground to scuttle · <b>Space</b> roll<br><b>T</b> auto · <b>Q</b> quick · <b>E</b> interact · <b>Z</b> aura ability<br><b>I</b>/<b>X</b>/<b>C</b>/<b>B</b>/<b>P</b>/<b>M</b> panels · <b>J</b> servers · <b>N</b> day/night · <b>Enter</b> chat<br><b>`</b> admin · <b>Esc</b> close</div>
 <div id="rtDim"></div>
 <div id="rtReel"><div id="rtFrame"></div><span class="rchev l">▶</span><span class="rchev r">◀</span><div id="rtStrip"></div></div>
 <canvas id="rollfx"></canvas>
+<div id="gban"><span></span></div>
 <div id="rolltext"><div id="rtBurst"></div><div id="rtTier"></div><div id="rtWrap"><span id="rtEcho" aria-hidden="true"></span><span id="rtName"></span></div><div id="rtRar"></div><div id="rtSub"></div></div>
 <div id="toasts"></div>
 
@@ -380,6 +401,7 @@ body.chatting #feed{bottom:64px}
 <div id="dialog"></div>
 <div id="trade"></div>
 <div id="treq" class="glass"></div>
+<div id="ptreq" class="glass"></div>
 <div id="freq" class="glass"></div>
 <div id="botmenu" class="glass"></div>
 <div id="chatbar" class="glass"><input id="chatIn" maxlength="120" placeholder="Say something to everyone… (Enter to send, Esc to close)" autocomplete="off"></div>
@@ -405,6 +427,17 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a = 0, b = 1) => a + Math.random() * (b - a);
 const pick = arr => arr[(Math.random() * arr.length) | 0];
 const fmt = n => Math.round(n).toLocaleString('en-US');
+const BIG_UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+// luck can be any size, even infinite, so it gets a short form: ×1.50, ×12,345, ×2.5 Qa, ×1.0e50, ×∞
+const fmtLuck = n => !isFinite(n) ? '∞' : n < 1e6 ? (n < 1000 ? n.toFixed(2) : fmt(n)) : n < 1e36 ? (() => { const e = Math.floor(Math.log10(n) / 3); return (n / Math.pow(10, e * 3)).toFixed(2).replace(/\.?0+$/, '') + ' ' + BIG_UNITS[e]; })() : n.toExponential(2).replace('+', '');
+// reads amounts like 250, 1e50, 3.5qa, 2b or inf/infinite/∞; returns NaN for anything else
+function parseAmount(v) {
+  v = String(v).trim().toLowerCase().replace(/,/g, '');
+  if (/^(inf|infinite|infinity|∞|max)$/.test(v)) return Infinity;
+  const m = v.match(/^(\d*\.?\d+(?:e[+-]?\d+)?)\s*([a-z]*)$/); if (!m) return NaN;
+  const i = BIG_UNITS.findIndex(u => u.toLowerCase() === m[2]); if (i < 0) return NaN;
+  return parseFloat(m[1]) * Math.pow(10, i * 3);
+}
 const pct = x => Math.round(x * 100) + '%';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const easeOut = q => 1 - Math.pow(1 - q, 3);
@@ -481,7 +514,7 @@ const FONTS = {
    glow · motes · ring · orbit · halo · wings · circle(floor) · pulse(floor) · beam · rays
    bolts · glitch · text · trail · curtain · vortex · void · crown · eye · clock · wire(3D)
    cloud · ecg · bars · helix · galaxy · atom · portal · mandala · tentacles
-   sparkle · ground(style) · sprigs(kind) · ribbon · constellation
+   sparkle · ground(style) · sprigs(kind) · ribbon · constellation · hypercube(4D) · tesseract4d · rift · morphcubes · cubeshell(shape-shifting)
    ground styles: puddle frost scorch cracks shadow sand moss snow coins petals tiles hex felt stars ink circuit web sigil shells
    sprig kinds: grass sprout flower crystal ice coral thorn shell stone rock grave mushroom reed cactus pillar obelisk gear rack lily
                                                                    c:'rainbow' cycles hue
@@ -892,6 +925,99 @@ const AURA_DEFS = [
     vfx: [{ t: 'meteors', rate: 2, len: 80, ang: .5, sp: 260, c: '#ffffff' }, { t: 'glow', r: 230, a: .34, c: '#b58cff' }, { t: 'galaxy', arms: 5, m: 34, r: 230, spin: .25, tilt: .3, c: ['#ffb3e6', '#7af5ff', '#b58cff'] }, { t: 'tentacles', n: 10, r: 170, h: 160, w: 8, a: .55, c: ['#ff7ad1', '#b58cff', '#7af5ff'] }, { t: 'spectrum', r: 120, tilt: .22, w: 3, spin: .6, y: -6 },
       { t: 'swarm', n: 10, r: 170, h: 90, shape: 'fish', s: 10, speed: .5, y: -40, c: ['#7af5ff', '#ffb3e6', '#ffffff'] }, { t: 'waves', n: 4, w: 220, h: 8, y: 8, speed: .8, c: ['#7af5ff', '#b58cff'] }, { t: 'halo', r: 26, sides: 0, w: 3, double: true, c: '#ffb3e6' },
       { t: 'motes', n: 26, sp: 180, vy: -30, life: 3, s0: 6, s1: 10, shape: 'bubble', c: ['#7af5ff', '#ffb3e6'] }, { t: 'motes', n: 20, sp: 200, vy: -6, life: 3, s0: 4, s1: 0, shape: 'star' }, { t: 'sprigs', kind: 'coral', n: 10, r: 110, h: 22, glow: true }, { t: 'sparkle', n: 8, r: 140, h: 90, s: 6 }] },
+  // ---- expansion 6: sixteen high-rarity auras, topped by the 1 in 576 septillion Tesseract ----
+  { id: 'thunderbird', name: 'Thunderbird', rarity: 4200000, colors: ['#ffffff', '#fff27a', '#5ab4ff', '#1a2a6a'], font: 'bangers', native: 'rainy', bt: 6, desc: 'A storm with feathers. Every wingbeat is a thunderclap.',
+    vfx: [{ t: 'glow', r: 150, a: .38, c: '#5ab4ff' }, { t: 'wings', style: 'energy', span: 170, n: 9, flap: 3.2, c: ['#fff27a', '#5ab4ff'] }, { t: 'wings', style: 'prism', span: 120, n: 6, flap: 3.2, c: ['#5ab4ff', '#ffffff'] },
+      { t: 'bolts', rate: 6, r: 170, c: ['#fff27a', '#ffffff'] }, { t: 'ring', r: 110, tilt: .25, w: 3, spin: 3, c: '#fff27a' }, { t: 'motes', n: 8, sp: 120, vy: 20, sway: 30, life: 2.4, s0: 9, s1: 6, shape: 'feather', c: ['#fff27a', '#5ab4ff'] },
+      { t: 'motes', n: 30, sp: 60, y: -160, vy: 260, life: .5, s0: 3, s1: 3, shape: 'drop', c: '#9ec9ff' }, { t: 'ground', style: 'puddle', r: 120, a: .45, c: '#5ab4ff' }, { t: 'ground', style: 'cracks', r: 110, c: '#fff27a' },
+      { t: 'sparkle', n: 6, r: 150, h: 90, s: 7, rate: 2.5, c: '#fff27a' }] },
+  { id: 'crystalcavern', name: 'Crystal Cavern', rarity: 6600000, colors: ['#ffffff', '#b8f3ff', '#c58bff', '#2a1a5a'], font: 'tech', desc: 'A geode cracked open around a very surprised crab.',
+    vfx: [{ t: 'glow', r: 140, a: .36, c: '#c58bff' }, { t: 'rays', n: 6, len: 260, spin: .12, a: .18, c: '#b8f3ff' }, { t: 'sprigs', kind: 'crystal', n: 14, r: 110, h: 34, glow: true, c: ['#b8f3ff', '#c58bff', '#ffffff'] },
+      { t: 'sprigs', kind: 'crystal', n: 8, r: 70, h: 22, c: ['#2a1a5a', '#c58bff'] }, { t: 'orbit', n: 6, r: 96, tilt: .3, spin: .7, s: 12, shape: 'gem', c: ['#b8f3ff', '#c58bff'], solid: true },
+      { t: 'wire', shape: 'octa', r: 46, y: -90, spin: .9, c: '#b8f3ff' }, { t: 'ground', style: 'hex', r: 130, c: ['#c58bff', '#2a1a5a'] },
+      { t: 'motes', n: 12, sp: 110, vy: -14, life: 2.6, s0: 5, s1: 1, shape: 'diamond', c: ['#b8f3ff', '#c58bff'] }, { t: 'sparkle', n: 10, r: 140, h: 90, s: 8, c: ['#ffffff', '#b8f3ff'] }] },
+  { id: 'midnightcarnival', name: 'Midnight Carnival', rarity: 11000000, colors: ['#ffffff', '#ff4f7b', '#ffd23f', '#5a2a9a'], font: 'western', desc: 'Step right up. Every ride ends in a rare roll.',
+    vfx: [{ t: 'searchlight', n: 3, len: 340, w: .1, spin: 1.1, sp: 150, c: ['#ff4f7b', '#ffd23f', '#7ad8ff'] }, { t: 'ground', style: 'tiles', r: 140, c: ['#ff4f7b', '#ffd23f', '#5a2a9a', '#7ad8ff'] }, { t: 'glow', r: 140, a: .34, c: '#5a2a9a' },
+      { t: 'fireworks', rate: 1.6, r: 70, n: 20, h: 170, sp: 150, c: ['#ff4f7b', '#ffd23f', '#7ad8ff'] }, { t: 'orbit', n: 8, r: 110, tilt: .3, spin: 1.6, s: 12, shape: 'card', c: ['#ff4f7b', '#5a2a9a'] },
+      { t: 'ribbon', r: 100, w: 6, h: 22, spin: 1.4, twist: 3, a: .5, c: ['#ff4f7b', '#ffd23f', '#7ad8ff', '#ffffff'] }, { t: 'crown', s: 1.5, y: -58, c: ['#ffd23f', '#ff4f7b', '#ffffff'] },
+      { t: 'motes', n: 18, sp: 120, y: -80, vy: 60, sway: 40, life: 2.4, s0: 6, s1: 5, shape: 'petal', c: ['#ff4f7b', '#ffd23f', '#7ad8ff'], solid: true },
+      { t: 'text', n: 3, sp: 120, h: 130, vy: 40, size: 16, chars: ['STEP RIGHT UP', 'WINNER!', '★ ★ ★'] }] },
+  { id: 'hydra', name: 'Hydra', rarity: 16000000, colors: ['#d6ff8a', '#3fae49', '#0b3a1a', '#ff4d00'], font: 'horror', native: 'ember', bt: 7, desc: 'Cut off one head and two more roll in.',
+    vfx: [{ t: 'glow', r: 150, a: .36, c: '#3fae49' }, { t: 'ground', style: 'scorch', r: 150, a: .6, c: '#ff4d00' }, { t: 'tentacles', n: 5, r: 100, h: 200, w: 14, a: .85, c: ['#0b3a1a', '#3fae49', '#1f6a2a'] },
+      { t: 'eye', r: 26, y: -175, c: ['#d6ff8a', '#ff4d00', '#000000', '#d6ff8a'] }, { t: 'flames', n: 10, r: 120, h: 44, w: 12, spin: .2, c: ['#ff4d00', '#ffb000'] },
+      { t: 'sprigs', kind: 'thorn', n: 12, r: 120, h: 24, c: ['#0b3a1a', '#3fae49'] }, { t: 'motes', n: 20, sp: 120, vy: -80, life: 1, s0: 4, s1: 0, shape: 'spark', from: 'ground', c: ['#ff4d00', '#ffb000'] },
+      { t: 'sparkle', n: 5, r: 130, h: 90, s: 6, c: '#d6ff8a' }] },
+  { id: 'quantumfoam', name: 'Quantum Foam', rarity: 27000000, colors: ['#ffffff', '#7af5ff', '#ff9de2', '#14141f'], font: 'orbit', desc: 'Tiny universes fizz in and out of existence around Clawd.',
+    vfx: [{ t: 'glow', r: 150, a: .34, c: '#7af5ff' }, { t: 'portal', r: 90, n: 5, speed: 1.4, c: ['#7af5ff', '#ff9de2'] }, { t: 'atom', r: 100, n: 4, spin: 3, c: ['#ffffff', '#7af5ff', '#ff9de2', '#ffd23f', '#7af5ff'] },
+      { t: 'motes', n: 40, sp: 150, y: -30, vy: -6, life: 1.2, s0: 2, s1: 14, shape: 'bubble', c: ['#7af5ff', '#ff9de2', '#ffffff'] }, { t: 'glitch', n: 4, r: 120, c: ['#7af5ff', '#ff9de2'] },
+      { t: 'ribbon', r: 110, w: 12, h: 14, spin: 1.1, twist: 5, a: .35, c: ['#7af5ff', '#ff9de2'] }, { t: 'ground', style: 'stars', r: 130, c: '#ff9de2' },
+      { t: 'sparkle', n: 14, r: 160, h: 110, s: 5, rate: 3, c: ['#7af5ff', '#ff9de2', '#ffffff'] }] },
+  { id: 'skywhale', name: 'Sky Whale', rarity: 48000000, colors: ['#ffffff', '#bfe6ff', '#5a8cff', '#1a2a5a'], font: 'soft', desc: 'It swims through clouds and sings in a key only crabs can hear.',
+    vfx: [{ t: 'rays', n: 10, len: 320, spin: .05, a: .16, c: '#bfe6ff' }, { t: 'glow', r: 160, a: .34, c: '#5a8cff' }, { t: 'swarm', n: 2, r: 150, h: 40, shape: 'fish', s: 34, speed: .35, y: -110, c: ['#5a8cff', '#1a2a5a'] },
+      { t: 'swarm', n: 8, r: 120, h: 60, shape: 'fish', s: 8, speed: .9, y: -60, c: ['#bfe6ff', '#ffffff'] }, { t: 'motes', n: 6, sp: 180, y: -120, vy: -4, life: 4, s0: 24, s1: 36, shape: 'dot', a: .14, solid: true, c: '#ffffff' },
+      { t: 'waves', n: 3, w: 160, h: 8, speed: .8, c: ['#bfe6ff', '#5a8cff'] }, { t: 'motes', n: 10, sp: 60, y: -100, vy: -30, life: 2, s0: 3, s1: 8, shape: 'bubble', c: '#bfe6ff' },
+      { t: 'text', n: 2, sp: 120, h: 150, vy: 20, size: 16, chars: ['♪', '~ ♫ ~', 'oooOOOooo'] }, { t: 'sparkle', n: 6, r: 160, h: 110, s: 6, c: '#ffffff' }] },
+  { id: 'clockworkdragon', name: 'Clockwork Dragon', rarity: 88000000, colors: ['#fff3d6', '#d9a441', '#8a5a12', '#ff5a1f'], font: 'typewriter', desc: 'Wound up a thousand years ago. Still ticking. Still breathing fire.',
+    vfx: [{ t: 'glow', r: 160, a: .38, c: '#d9a441' }, { t: 'wings', style: 'crystal', span: 160, n: 8, flap: 1.6, c: ['#d9a441', '#8a5a12'] }, { t: 'clock', r: 80, y: -120, spin: 2, c: ['#fff3d6', '#d9a441', '#ff5a1f'] },
+      { t: 'sprigs', kind: 'gear', n: 12, r: 120, h: 24, glow: true, c: ['#d9a441', '#fff3d6'] }, { t: 'flames', n: 8, r: 100, h: 50, w: 11, spin: .4, c: ['#ff5a1f', '#ffb000'] },
+      { t: 'ribbon', r: 110, w: 12, h: 10, spin: .9, twist: 0, a: .5, c: ['#8a5a12', '#d9a441'] }, { t: 'orbit', n: 5, r: 130, tilt: .3, spin: .6, s: 10, shape: 'hourglass', c: '#d9a441', solid: true },
+      { t: 'motes', n: 22, sp: 100, vy: -60, life: 1.1, s0: 4, s1: 0, shape: 'spark', c: ['#ff5a1f', '#ffd27a'] }, { t: 'ground', style: 'circuit', r: 140, c: '#d9a441' }] },
+  { id: 'starlitthrone', name: 'Starlit Throne', rarity: 160000000, colors: ['#ffffff', '#fff6dc', '#ffd27a', '#3a2a7a'], font: 'regal', titleLift: 84, desc: 'Carved from a fallen star. Reserved for exactly one crab.',
+    vfx: [{ t: 'beam', w: 60, a: .36, c: '#fff6dc' }, { t: 'glow', r: 170, a: .42, c: '#ffd27a' }, { t: 'wings', style: 'angel', span: 150, n: 8, flap: 1.2, c: ['#fff6dc', '#ffd27a'] },
+      { t: 'sprigs', kind: 'pillar', n: 10, r: 150, h: 60, glow: true, c: ['#fff6dc', '#ffd27a'] }, { t: 'ground', style: 'sigil', r: 170, n: 8, c: '#ffd27a' },
+      { t: 'constellation', n: 9, r: 160, h: 60, y: -150, s: 7, c: ['#ffffff', '#ffd27a'] }, { t: 'crown', s: 2, y: -64, c: ['#ffd27a', '#fff6dc', '#3a2a7a'] }, { t: 'halo', r: 28, sides: 8, w: 3, double: true, c: '#ffd27a' },
+      { t: 'motes', n: 18, sp: 150, vy: -12, life: 2.6, s0: 6, s1: 0, shape: 'star', c: ['#ffffff', '#ffd27a'] }, { t: 'sparkle', n: 10, r: 180, h: 120, s: 7 }] },
+  { id: 'binarystar', name: 'Binary Star', rarity: 420000000, colors: ['#ffffff', '#ff8a3d', '#5ab4ff', '#1a0a3a'], font: 'wide', desc: 'Two suns locked in a dance that has lasted billions of years, both orbiting a crab.',
+    vfx: [{ t: 'rays', n: 16, len: 340, spin: .3, a: .2, c: '#ff8a3d' }, { t: 'rays', n: 16, len: 300, spin: -.3, a: .2, c: '#5ab4ff' }, { t: 'glow', r: 180, a: .44, c: '#ff8a3d' },
+      { t: 'galaxy', r: 150, arms: 2, m: 30, spin: .6, c: ['#ff8a3d', '#5ab4ff'] }, { t: 'trail', n: 2, r: 120, spin: 1.2, h: .01, vy: 0, w: 5, len: 40, c: ['#ff8a3d', '#5ab4ff'] },
+      { t: 'orbit', n: 2, r: 120, tilt: .3, spin: 1.2, s: 34, shape: 'orb', trail: false, c: ['#ffb36b', '#7ac7ff'] }, { t: 'pulse', r: 180, every: .6, life: 1.4, w: 2.5, c: '#ffffff' },
+      { t: 'ring', r: 160, tilt: .22, w: 2, dash: 6, spin: -.8, c: '#5ab4ff' }, { t: 'motes', n: 24, sp: 160, vy: -20, life: 2, s0: 4, s1: 0, shape: 'spark', c: ['#ff8a3d', '#5ab4ff'] },
+      { t: 'ground', style: 'stars', r: 160, c: '#5ab4ff' }] },
+  { id: 'worldserpent', name: 'World Serpent', rarity: 2e9, colors: ['#e9ffd6', '#2e7d32', '#0b2e13', '#7ad8ff'], font: 'fraktur', titleLift: 90, native: 'rainy', bt: 10, desc: 'It circles the whole world and bites its own tail. Today, the world is a crab.',
+    vfx: [{ t: 'rays', n: 12, len: 360, spin: .1, a: .14, c: '#7bd389' }, { t: 'glow', r: 190, a: .4, c: '#2e7d32' }, { t: 'ground', style: 'hex', r: 180, c: ['#2e7d32', '#0b2e13'] },
+      { t: 'ribbon', r: 170, w: 26, h: 18, spin: .5, twist: 0, a: .7, c: ['#2e7d32', '#0b2e13', '#3fae49'] }, { t: 'ribbon', r: 120, w: 14, h: 30, spin: -.7, twist: 0, wave: 3, a: .5, c: ['#3fae49', '#7bd389'] },
+      { t: 'waves', n: 5, w: 220, h: 12, speed: 1.1, c: ['#7ad8ff', '#2e7d32'] }, { t: 'eye', r: 36, y: -200, c: ['#e9ffd6', '#ffd23f', '#000000', '#2e7d32'] },
+      { t: 'motes', n: 30, sp: 200, vy: -30, life: 1.6, s0: 4, s1: 9, shape: 'bubble', from: 'ground', c: '#7ad8ff' }, { t: 'sparkle', n: 8, r: 200, h: 120, s: 7, c: '#e9ffd6' }] },
+  { id: 'cosmicloom', name: 'Cosmic Loom', rarity: 8e9, colors: ['#ffffff', '#ffd2f0', '#b58cff', '#7af5ff', '#0a0a2a'], font: 'script', desc: 'Every thread is a destiny. All of them lead to Clawd.',
+    vfx: [{ t: 'glow', r: 200, a: .42, c: '#b58cff' }, { t: 'ground', style: 'web', r: 190, c: '#b58cff' }, { t: 'mandala', r: 130, n: 12, spin: .25, petal: .25, c: ['#ffd2f0', '#b58cff'] },
+      { t: 'trail', n: 6, r: 150, spin: .9, h: 60, vy: .8, w: 2, len: 60, c: ['#ffd2f0', '#b58cff', '#7af5ff'] }, { t: 'trail', n: 4, r: 100, spin: -1.3, h: 40, vy: 1.3, w: 1.5, len: 50, c: ['#ffffff', '#7af5ff'] },
+      { t: 'constellation', n: 12, r: 220, h: 90, y: -160, s: 6, c: ['#ffffff', '#7af5ff', '#ffd2f0'] }, { t: 'tokenring', r: 170, tilt: .26, n: 12, spin: .25, size: 15, chars: ['fate', 'thread', 'weave', '✶', 'destiny', '◇'] },
+      { t: 'spectrum', r: 200, tilt: .2, w: 3, spin: .4 }, { t: 'motes', n: 20, sp: 200, vy: -10, life: 3, s0: 5, s1: 0, shape: 'star', c: ['#ffffff', '#ffd2f0'] }, { t: 'sparkle', n: 12, r: 220, h: 140, s: 7 }] },
+  { id: 'singularitybloom', name: 'Singularity Bloom', rarity: 6e10, colors: ['#ffffff', '#ff9de2', '#5a1a8c', '#000000'], font: 'neon', desc: 'A black hole that flowered. The petals fall upward.',
+    vfx: [{ t: 'rays', n: 14, len: 380, spin: .15, a: .18, c: '#ff9de2' }, { t: 'glow', r: 210, a: .36, c: '#ff9de2' }, { t: 'ground', style: 'shadow', r: 190, a: .6, dark: '#0a0010', c: '#ff9de2' },
+      { t: 'void', r: 56, y: -120 }, { t: 'mandala', r: 110, n: 10, spin: .6, petal: .55, y: -120, c: ['#ff9de2', '#ffffff'] }, { t: 'vortex', n: 60, r: 220, c: ['#ff9de2', '#5a1a8c', '#ffffff'] },
+      { t: 'ring', r: 150, tilt: .2, w: 8, spin: 3, c: '#ff9de2' }, { t: 'sprigs', kind: 'flower', n: 16, r: 170, h: 30, glow: true, c: ['#5a1a8c', '#ff9de2', '#ffffff'] },
+      { t: 'motes', n: 24, sp: 180, vy: -60, sway: 40, life: 3, s0: 8, s1: 5, shape: 'petal', c: ['#ff9de2', '#ffd2f0'] }, { t: 'sparkle', n: 12, r: 220, h: 140, s: 7, c: '#ff9de2' }] },
+  { id: 'lastlibrary', name: 'The Last Library', rarity: 3e12, colors: ['#fff8e6', '#e8c27a', '#8a5a12', '#2a1a0a'], font: 'typewriter', titleLift: 92, desc: 'Every book ever written, and one more about a crab.',
+    vfx: [{ t: 'beam', w: 70, a: .32, c: '#fff8e6' }, { t: 'glow', r: 200, a: .4, c: '#e8c27a' }, { t: 'ground', style: 'ink', r: 170, c: '#8a5a12' }, { t: 'sprigs', kind: 'pillar', n: 12, r: 190, h: 80, c: ['#8a5a12', '#e8c27a'] },
+      { t: 'text', n: 16, sp: 220, h: 200, vy: 40, size: 15, chars: ['once upon', 'chapter ∞', 'the end?', 'page 576', '—Clawd', 'fin', 'ibid.'] },
+      { t: 'motes', n: 16, sp: 180, y: -60, vy: -20, sway: 30, life: 3, s0: 14, s1: 14, shape: 'glyph', chars: ['§', '¶', '†', '‡', '❦', '☙'], c: ['#e8c27a', '#fff8e6'] },
+      { t: 'tokenring', r: 190, tilt: .26, n: 16, spin: .15, size: 14, chars: ['A', 'B', 'Γ', 'Δ', 'Ж', 'あ', 'ᚠ', 'ש', 'Ω'] }, { t: 'orbit', n: 4, r: 140, tilt: .3, spin: .5, s: 16, shape: 'feather', c: '#fff8e6' },
+      { t: 'halo', r: 30, sides: 0, w: 3, double: true, c: '#e8c27a' }, { t: 'sparkle', n: 10, r: 200, h: 140, s: 6, c: '#fff8e6' }] },
+  { id: 'infinitymirror', name: 'Infinity Mirror', rarity: 2e15, colors: ['#ffffff', '#7af5ff', '#ff4fd8', '#14141f'], font: 'glitchy', titleLift: 96, desc: 'A crab between two mirrors, forever. Each reflection is a little luckier.',
+    vfx: [{ t: 'ground', style: 'tiles', r: 200, c: ['#7af5ff', '#ff4fd8', '#ffffff'] }, { t: 'portal', r: 220, n: 10, speed: .5, c: ['#7af5ff', '#ff4fd8', '#ffffff'] }, { t: 'portal', r: 120, n: 6, speed: .9, y: -60, c: ['#ff4fd8', '#7af5ff'] },
+      { t: 'glow', r: 200, a: .38, c: '#7af5ff' }, { t: 'mandala', r: 150, n: 16, spin: -.3, petal: .15, c: ['#7af5ff', '#ff4fd8'] }, { t: 'spectrum', r: 210, tilt: .22, w: 4, spin: .8 },
+      { t: 'orbit', n: 8, r: 160, tilt: .3, spin: .8, s: 18, shape: 'frame', c: ['#7af5ff', '#ff4fd8'] }, { t: 'orbit', n: 6, r: 100, tilt: .3, spin: -1.2, s: 12, shape: 'frame', c: '#ffffff' },
+      { t: 'glitch', n: 5, r: 160, c: ['#7af5ff', '#ff4fd8', '#ffffff'] }, { t: 'motes', n: 20, sp: 200, vy: -14, life: 2.4, s0: 5, s1: 0, shape: 'diamond', c: ['#7af5ff', '#ff4fd8'] },
+      { t: 'sparkle', n: 14, r: 230, h: 150, s: 7, c: 'rainbow' }] },
+  { id: 'godshell', name: 'Godshell', rarity: 8e22, colors: ['#ffffff', '#fff2c2', '#ffd27a', '#ff9b6b', '#d97757'], font: 'ornate', titleLift: 104, desc: 'The shell every other shell is a copy of.',
+    vfx: [{ t: 'beam', w: 110, a: .46, c: 'rainbow' }, { t: 'rays', n: 24, len: 420, spin: .2, a: .24, c: '#ffd27a' }, { t: 'wings', style: 'angel', span: 200, n: 12, flap: 1.1, c: ['#fff2c2', '#ffd27a'] },
+      { t: 'wings', style: 'energy', span: 160, n: 8, flap: 2, c: 'rainbow' }, { t: 'wings', style: 'crystal', span: 120, n: 6, flap: 1.6, c: ['#ffffff', '#ff9b6b'] }, { t: 'glow', r: 240, a: .55, c: '#ffd27a' },
+      { t: 'circle', r: 230, sides: 12, glyphs: '✦☼✧', c: '#ffd27a' }, { t: 'ground', style: 'sigil', r: 230, n: 12, c: '#ffd27a' }, { t: 'sprigs', kind: 'pillar', n: 12, r: 200, h: 90, glow: true, c: ['#fff2c2', '#ffd27a'] },
+      { t: 'orbit', n: 12, r: 170, tilt: .28, spin: .7, s: 14, shape: 'claw', c: ['#ffd27a', '#d97757'] }, { t: 'crown', s: 2.4, y: -70, c: ['#ffd27a', '#ffffff', '#d97757'] },
+      { t: 'halo', r: 34, sides: 12, w: 3.5, double: true, c: 'rainbow' }, { t: 'motes', n: 40, sp: 220, vy: -20, life: 2.6, s0: 7, s1: 0, shape: 'star', c: 'rainbow' }, { t: 'sparkle', n: 16, r: 260, h: 170, s: 8 }] },
+  { id: 'tesseract', name: 'The Tesseract', rarity: 5.76e35, rarityLabel: '576 Decillion', colors: ['#ffffff', '#7af5ff', '#b58cff', '#ff4fd8', '#ffd23f', '#0a0420'], font: 'orbit', titleLift: 110, prismatic: true,
+    desc: 'A cube folded through a direction that does not exist. The rarest thing that can be rolled: 576 decillion to one, and it chose Clawd.',
+    vfx: [{ t: 'beam', w: 55, a: .3, c: 'rainbow' }, { t: 'rays', n: 24, len: 460, spin: .18, a: .18, c: 'rainbow' }, { t: 'grid', w: 280, n: 14, rows: 9, speed: .9, c: ['#7af5ff', '#ff4fd8'] },
+      { t: 'glow', r: 260, a: .42, c: '#b58cff' }, { t: 'cubeshell', n: 64, r: 210, y: -50, spin: .25, w: 1, c: ['#7af5ff', '#b58cff', '#ff4fd8', '#ffd23f', '#ffffff'] },
+      { t: 'morphcubes', n: 10, r: 180, tilt: .28, y: -30, s: 15, spin: .45, speed: .42, w: 2, c: ['#ffd23f', '#7af5ff', '#ff4fd8', '#7affb0', '#ff8a3d', '#b58cff'] },
+      { t: 'morphcubes', n: 6, r: 74, tilt: .32, y: -215, s: 8, spin: -.9, speed: .7, w: 1.4, c: ['#ffffff', '#ff4fd8', '#7af5ff', '#ffd23f'] },
+      { t: 'morphcubes', n: 12, r: 240, tilt: .26, y: 18, s: 11, spin: -.3, speed: .55, w: 1.6, c: ['#7af5ff', '#ffd23f', '#ff4fd8', '#ffffff'] },
+      { t: 'rift', h: 280, w: 34, y: -120 }, { t: 'tesseract4d', r: 135, y: -55, spin: .45, w: 2.4, c: ['#7af5ff', '#ff4fd8', '#ffd23f', '#b58cff', '#ffffff', '#7affb0', '#ff8a3d', '#5ab4ff'] },
+      { t: 'hypercube', r: 46, y: -215, spin: -1.1, w: 1.4, c: ['#ffffff', '#ff4fd8'] },
+      { t: 'spectrum', r: 240, tilt: .2, w: 5, spin: 1.2 }, { t: 'spectrum', r: 180, tilt: .32, w: 3, spin: -1.6 },
+      { t: 'tokenring', r: 220, tilt: .24, n: 12, spin: .4, size: 16, chars: ['576', '×10²⁴', 'w', '4D', '∞', '⧉'] }, { t: 'halo', r: 36, sides: 4, w: 3, double: true, c: 'rainbow' },
+      { t: 'motes', n: 36, sp: 240, vy: -16, life: 2.4, s0: 6, s1: 0, shape: 'cube', c: 'rainbow' }, { t: 'sparkle', n: 18, r: 280, h: 180, s: 9, c: 'rainbow' }] },
   // ---- secret: can't be rolled (infinite rarity); typing the secret word into the Admin code box grants it ----
   { id: 'keysmash', name: 'Keysmash', rarity: Infinity, rarityLabel: 'gehgsjdjkjfg', tierDef: { name: 'Glitched', min: Infinity, color: '#00ff9c', idx: 9 },
     colors: ['#ffffff', '#00ff9c', '#ff2bd6', '#2be3ff'], font: 'glitchy', glitchy: true, rgbSplit: true, titleLift: 56, desc: 'asdfjkl;gehgsjdjkjfg. Nobody rolled this. Somebody typed it.',
@@ -1221,6 +1347,10 @@ const ABILITY_DEFS = {
   migration: ['Flock Together', 'trail dupe magnet'], excalibur: ['Pull the Sword', 'floor streak'], countclawdula: ['Drain', 'mutnext mult'], grandfinale: ['Encore', 'streak twice coins'],
   stormchaser: ['Chase the Storm', 'shuffle extend mult'], neuralnet: ['Backpropagate', 'stack mult twice'], atlantis: ['Rise from the Sea', 'weather:rainy bless'], ragnarok: ['Twilight of the Gods', 'weather:ember mutnext mult'],
   celestialreef: ['Tide of Stars', 'weather:stardrift twice streak trail'],
+  thunderbird: ['Storm Call', 'weather:rainy mult haste'], crystalcavern: ['Geode Crack', 'pearl mutboost drops'], midnightcarnival: ['Ring Toss', 'gamble:75 coinmult streak'], hydra: ['Grow Two More', 'stack dupe floor'],
+  quantumfoam: ['Wavefunction', 'twice shuffle nextluck'], skywhale: ['Whale Song', 'weather:stardrift bless magnet'], clockworkdragon: ['Wind the Spring', 'free extend potext'], starlitthrone: ['Royal Decree', 'totem mult floor'],
+  binarystar: ['Double Sun', 'twice mult streak'], worldserpent: ['Coil the World', 'weather:windy dupe stack quest'], cosmicloom: ['Weave Fate', 'mutnext nextluck trail'], singularitybloom: ['Event Bloom', 'magnet drops trail pearl'],
+  lastlibrary: ['Read Ahead', 'quest floor nextluck coins'], infinitymirror: ['Reflection', 'dupe twice extend'], godshell: ['Divine Shell', 'bless totem mult mutboost'], tesseract: ['Fold Space', 'weather:glitch twice mult floor streak free pearl'],
   finaltoken: ['<eos>', 'floor twice nextluck mutnext'], keysmash: ['asdfjkl;', 'weather:glitch free dupe'],
 };
 const ABILITY = {};
@@ -1258,6 +1388,8 @@ const Remotes = (() => {
 
 /* =============================== §6 SERVER ============================ */
 const BASE_COOLDOWN = 1.2, ELIXIR_MULT = 50, BASE_CAPACITY = 150, RARE_KEEP = 1000;
+// time of day: follow the weather, always day, always night, or follow the player's own clock
+const TIME_MODES = ['auto', 'day', 'night', 'clock'], TIME_LABEL = { auto: 'AUTO', day: '☀ DAY', night: '☾ NIGHT', clock: '◷ CLOCK' };
 const AUTO_EQUIP_OPTS = [0, 2, 100, 1e3, 1e4, 1e5, 1e6, 1e7];  // 2 = any aura rarer than the current one
 const AUTO_SKIP_OPTS = [0, 4, 8, 16, 32, 64, 128, 250, 512, 1e3, 2500, 1e4];
 const BOT_OPTS = [0, 2, 4, 6, 8];  // AI players sharing the server
@@ -1274,7 +1406,7 @@ function defaultData() {
     gear: { owned: {}, left: null, right: null },
     potions: { inv: {}, active: [], elixir: 0 },
     capacity: BASE_CAPACITY, bonusCapacity: 0, upgrades: {},
-    settings: { sound: true, vol: .6, cutscenes: true, quick: false, fx: 'high', autoEquip: 1000, autoSkip: 0, bots: 4 },
+    settings: { sound: true, vol: .6, time: 'auto', cutscenes: true, cutShort: false, reduceFlash: false, reduceMotion: false, quick: false, fx: 'high', autoEquip: 1000, autoSkip: 0, bots: 4 },
     playTime: 0, savedAt: 0,
     // progression update (all new keys; older saves get these defaults through reconcile)
     coins: 0, pearls: 0, rebirths: 0, perma: { luck: 0 }, pearlUps: {},
@@ -1337,9 +1469,10 @@ function sanitize(d) {
   d.rolls = Math.max(0, Math.floor(+d.rolls || 0));
   d.playTime = Math.max(0, +d.playTime || 0);
   const s = d.settings, D0 = defaultData().settings;
-  for (const k of ['sound', 'cutscenes', 'quick']) if (typeof s[k] !== 'boolean') s[k] = D0[k];
+  for (const k of ['sound', 'cutscenes', 'cutShort', 'reduceFlash', 'reduceMotion', 'quick']) if (typeof s[k] !== 'boolean') s[k] = D0[k];
   s.vol = clamp(+s.vol, 0, 1); if (!isFinite(s.vol)) s.vol = D0.vol;
   if (s.fx !== 'high' && s.fx !== 'low') s.fx = 'high';
+  if (!TIME_MODES.includes(s.time)) s.time = 'auto';
   if (!AUTO_EQUIP_OPTS.includes(s.autoEquip)) s.autoEquip = D0.autoEquip;
   if (!BOT_OPTS.includes(s.bots)) s.bots = D0.bots;
   if (!AUTO_SKIP_OPTS.includes(s.autoSkip)) s.autoSkip = 0;
@@ -1562,6 +1695,17 @@ const Server = (() => {
     return null;
   }
 
+  // why a trade can't happen (or null): you must own what you give and have room for what you get
+  function tradeProblem(give, get) {
+    const G = tradeClean(give), R = tradeClean(get); if (!G || !R) return 'That trade is invalid.';
+    for (const k in G.auras) if (spareCopies(data, k) < G.auras[k]) return `You don't have ${G.auras[k]} spare ${auraOf(k).name}.`;
+    for (const id in G.potions) if ((data.potions.inv[id] | 0) < G.potions[id]) return `You don't have enough ${RECIPE[id].name}.`;
+    if (data.coins < G.coins) return "You don't have that many coins.";
+    if (data.pearls < G.pearls) return "You don't have that many Pearls.";
+    const count = o => Object.values(o.auras).reduce((sum, v) => sum + v, 0);
+    if (totalStored(data) - count(G) + count(R) > data.capacity) return 'Your aura storage is too full for this trade.';
+    return null;
+  }
   const H = {
     GetData: () => clone(data),
     GetStats: () => stats(),
@@ -1700,9 +1844,10 @@ const Server = (() => {
       const s = data.settings;
       for (const k in patch) {
         const v = patch[k];
-        if (['sound', 'cutscenes', 'quick'].includes(k) && typeof v === 'boolean') s[k] = v;
+        if (['sound', 'cutscenes', 'cutShort', 'reduceFlash', 'reduceMotion', 'quick'].includes(k) && typeof v === 'boolean') s[k] = v;
         else if (k === 'vol' && typeof v === 'number' && isFinite(v)) s.vol = clamp(v, 0, 1);
         else if (k === 'fx' && (v === 'high' || v === 'low')) s.fx = v;
+        else if (k === 'time' && TIME_MODES.includes(v)) s.time = v;
         else if (k === 'autoEquip' && AUTO_EQUIP_OPTS.includes(v)) s.autoEquip = v;
         else if (k === 'autoSkip' && AUTO_SKIP_OPTS.includes(v)) s.autoSkip = v;
         else if (k === 'bots' && BOT_OPTS.includes(v)) s.bots = v;
@@ -1763,10 +1908,11 @@ const Server = (() => {
         }
         case 'luck': {
           const v = (args[0] || '').toLowerCase();
-          if (!v) return bad(`Admin luck is ${adm.luck > 0 ? '×' + fmt(adm.luck) : 'off'}. Usage: /luck <multiplier|off>`);
+          if (!v) return bad(`Admin luck is ${adm.luck > 0 ? '×' + fmtLuck(adm.luck) : 'off'}. Usage: /luck <multiplier|off>`);
           if (v === 'off' || v === '0' || v === 'reset') { adm.luck = 0; say('Admin luck multiplier removed.'); break; }
-          const n = parseFloat(v); if (!(n > 0)) return bad('Usage: /luck <multiplier|off>');
-          adm.luck = clamp(n, .01, 1e9); say(`Luck multiplied by ×${fmt(adm.luck)} on top of everything else.`); break;
+          // no upper limit: any amount works, all the way to infinite (every roll lands the rarest aura that can be rolled)
+          const n = parseAmount(v); if (!(n > 0)) return bad('Usage: /luck <multiplier|off>, e.g. /luck 1e50, /luck 5qa or /luck inf');
+          adm.luck = Math.max(.01, n); say(`Luck multiplied by ×${fmtLuck(adm.luck)} on top of everything else.${isFinite(adm.luck) ? '' : ' Infinite luck!'}`); break;
         }
         case 'cooldown': case 'cd': {
           const v = (args[0] || '').toLowerCase();
@@ -1851,7 +1997,7 @@ const Server = (() => {
         }
         case 'status': {
           const s = stats();
-          return { ok: true, lines: [`Luck ×${s.luck.toFixed(2)} (admin ${adm.luck > 0 ? '×' + fmt(adm.luck) : 'off'}) · cooldown ${s.cooldown.toFixed(2)}s (override ${adm.cooldown == null ? 'off' : 'on'})`, `Biome ${BIOMES[biome.id].name}, ${mmss(biome.left)} left · forced roll: ${adm.forced ? AURA[adm.forced].name : 'none'}`, `Rolls ${fmt(data.rolls)} · storage ${fmt(totalStored(data))}/${fmt(data.capacity)}`] };
+          return { ok: true, lines: [`Luck ×${fmtLuck(s.luck)} (admin ${adm.luck > 0 ? '×' + fmtLuck(adm.luck) : 'off'}) · cooldown ${s.cooldown.toFixed(2)}s (override ${adm.cooldown == null ? 'off' : 'on'})`, `Biome ${BIOMES[biome.id].name}, ${mmss(biome.left)} left · forced roll: ${adm.forced ? AURA[adm.forced].name : 'none'}`, `Rolls ${fmt(data.rolls)} · storage ${fmt(totalStored(data))}/${fmt(data.capacity)}`] };
         }
         case 'list': {
           const what = (args[0] || '').toLowerCase();
@@ -1959,14 +2105,10 @@ const Server = (() => {
       changed(); return ok({ text });
     },
     // give comes out of your save (spare, unlocked copies only); get is what the AI player put up
+    TradeCheck(give, get) { const why = tradeProblem(give, get); return why ? fail(why) : ok(); },
     TradeExecute(give, get) {
-      const G = tradeClean(give), R = tradeClean(get); if (!G || !R) return fail('That trade is invalid.');
-      for (const k in G.auras) if (spareCopies(data, k) < G.auras[k]) return fail(`You don't have ${G.auras[k]} spare ${auraOf(k).name}.`);
-      for (const id in G.potions) if ((data.potions.inv[id] | 0) < G.potions[id]) return fail(`You don't have enough ${RECIPE[id].name}.`);
-      if (data.coins < G.coins) return fail("You don't have that many coins.");
-      if (data.pearls < G.pearls) return fail("You don't have that many Pearls.");
-      const count = o => Object.values(o.auras).reduce((sum, v) => sum + v, 0);
-      if (totalStored(data) - count(G) + count(R) > data.capacity) return fail('Your aura storage is too full for this trade.');
+      const why = tradeProblem(give, get); if (why) return fail(why);
+      const G = tradeClean(give), R = tradeClean(get);
       for (const k in G.auras) { data.stored[k] -= G.auras[k]; if (!data.stored[k]) delete data.stored[k]; }
       for (const id in G.potions) { data.potions.inv[id] -= G.potions[id]; if (!data.potions.inv[id]) delete data.potions.inv[id]; }
       data.coins -= G.coins; data.pearls -= G.pearls;
@@ -2127,6 +2269,18 @@ const Sfx = {
     if (ti >= 3) [523, 659, 784].forEach((f, i) => this.osc({ type: 'triangle', f, dur: .6, vol: .06, at: i * .05 }));
     if (ti >= 5) [1046, 1318, 1568, 2093].forEach((f, i) => this.osc({ f, dur: 1.4, vol: .05, at: .08 + i * .07 }));
   },
+  // the cutscene's sound arc: a drone under the build, kicks on every tempo beat, a reverse swell into near silence, then the boom
+  drone(dur, tier) {
+    if (dur <= 0) return;
+    this.osc({ type: 'sawtooth', f: 41, dur, vol: .2, attack: .4, filter: 220 });
+    this.osc({ f: 55, dur, vol: .26, attack: .3 });
+    this.osc({ f: 180, f2: 1200 + tier * 200, dur, vol: .06, attack: dur * .6 });
+    this.noise({ dur, vol: .09 + tier * .035, type: 'bandpass', f: 200, f2: 5000, q: 2, attack: dur * .8 });
+  },
+  kick(p) { this.osc({ f: 72, f2: 36, dur: .2, vol: .2 + .25 * p }); this.noise({ dur: .05, vol: .05 + .06 * p, type: 'lowpass', f: 900 }); },
+  suck(dur, at) { this.noise({ dur, at, vol: .32, type: 'highpass', f: 600, f2: 7000, attack: dur * .95 }); this.osc({ type: 'sawtooth', f: 90, f2: 420, dur, at, vol: .12, attack: dur * .95, filter: 1200 }); },
+  boom(tier) { this.osc({ f: 58, f2: 22, dur: 1.6 + tier * .2, vol: .6 }); this.noise({ dur: .9, vol: .32, type: 'lowpass', f: 400, f2: 60 }); },
+  tellUp(i) { [523, 659, 784, 988].slice(0, i + 1).forEach((f, j) => this.osc({ type: 'triangle', f: f * (1 + i * .12), dur: .5, vol: .07, at: j * .04 })); this.noise({ dur: .25, vol: .1, type: 'highpass', f: 4000 }); },
   riser(dur, tier) {
     this.osc({ type: 'sawtooth', f: 41, dur: dur + 1.2, vol: .2, attack: .4, filter: 220 });
     this.osc({ f: 55, dur: dur + 1.2, vol: .28, attack: .3 });
@@ -2179,7 +2333,33 @@ const zToK = z => (.5 + .75 * z) * BASE;
 const worldToScreen = (x, z) => { const k = zToK(z); return [W / 2 + (x - cam.x) * k, zToY(z), k]; };
 
 /* ---------- environment (biome visuals tween) ---------- */
+// how dark it should be: the weather decides on Auto, the player's clock on Clock (with a fade at dawn and dusk)
+function nightFor(b) {
+  const m = D.settings.time;
+  if (m === 'day') return 0;
+  if (m === 'night') return 1;
+  if (m === 'clock') { const d = new Date(), h = d.getHours() + d.getMinutes() / 60; return h >= 20 || h < 5 ? 1 : h < 7 ? 1 - (h - 5) / 2 : h >= 18 ? (h - 18) / 2 : 0; }
+  return b.night || 0;
+}
+const NIGHT_LOOK = { sky: [[3, 4, 26], [28, 35, 80]], ground: [10, 14, 30], hills: [16, 20, 48] };
 function biomeEnv(b) {
+  const e = biomeLook(b), want = nightFor(b), has = b.night || 0;
+  if (want > has) {
+    // darken towards a starry night, keeping a hint of the weather's own colours
+    const q = (want - has) / Math.max(.01, 1 - has);
+    e.skyTop = mixArr(e.skyTop, NIGHT_LOOK.sky[0], q * .85); e.skyBot = mixArr(e.skyBot, NIGHT_LOOK.sky[1], q * .8);
+    e.gTop = mixArr(e.gTop, NIGHT_LOOK.ground, q * .55); e.gBot = mixArr(e.gBot, NIGHT_LOOK.ground, q * .55);
+    e.hillA = mixArr(e.hillA, NIGHT_LOOK.hills, q * .6); e.hillB = mixArr(e.hillB, NIGHT_LOOK.hills, q * .6);
+  } else if (want < has) {
+    // brighten a night-themed weather back towards daylight
+    const q = (has - want) / has, day = biomeLook(BIOMES.normal);
+    for (const k of ['skyTop', 'skyBot', 'gTop', 'gBot', 'hillA', 'hillB']) e[k] = mixArr(e[k], day[k], q * .7);
+    e.tintA *= 1 - q * .6;
+  }
+  e.night = want;
+  return e;
+}
+function biomeLook(b) {
   return {
     skyTop: hexToRgb(b.sky[0]), skyBot: hexToRgb(b.sky[1]), gTop: hexToRgb(b.ground[0]), gBot: hexToRgb(b.ground[1]),
     hillA: hexToRgb(b.hills[0]), hillB: hexToRgb(b.hills[1]), tint: hexToRgb(b.tint[0]), tintA: b.tint[1], night: b.night || 0,
@@ -2190,6 +2370,7 @@ function biomeEnv(b) {
 let env = biomeEnv(BIOMES[Remotes.invoke('GetBiome').id]);
 let envTarget = biomeEnv(BIOMES[Remotes.invoke('GetBiome').id]);
 function updateEnv(dt) {
+  if (D.settings.time === 'clock' && (envClockT -= dt) <= 0) { envClockT = 30; refreshEnv(); }
   const f = 1 - Math.exp(-dt * .6);
   for (const k in envTarget) { const tv = envTarget[k]; env[k] = Array.isArray(tv) ? env[k].map((v, i) => lerp(v, tv[i], f)) : lerp(env[k], tv, f); }
 }
@@ -2321,7 +2502,7 @@ function clawdGeo(gx, gy, k, C = Clawd) {
   const hov = C.hover * k + (C.hover > 1 ? Math.sin(T * 2.2) * 2.4 * k : 0);
   const bob = (C.moving && C.hover < 2) ? Math.abs(Math.sin(C.walk * Math.PI)) * .55 * u : Math.sin(T * 2.4) * .12 * u
     + (C.emote?.type === 'dance' ? Math.abs(Math.sin(C.emote.t * 9)) * 1.6 * u : 0);
-  const feet = gy - hov, top = feet - 13 * u - bob, bot = feet - 4 * u - bob;
+  const feet = gy - hov, top = feet - 12 * u - bob, bot = feet - 3 * u - bob;
   return { u, k, gx, gy, feet, top, bot, cx: gx, cy: (top + bot) / 2, hov, C };
 }
 const gearFor = hand => D.gear[hand] ? RECIPE[D.gear[hand]] : null;
@@ -2534,6 +2715,49 @@ function drawShape(c, shape, x, y, s, rot, col) {
 const SMASH = 'gehgsjdjkjfg';
 // cheap deterministic 0..1 noise, so stateless layers can scatter things in the same place every frame
 const hash01 = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const HYPER_V = Array.from({ length: 16 }, (_, i) => [0, 1, 2, 3].map(b => (i >> b & 1) ? 1 : -1));
+const HYPER_E = []; for (let i = 0; i < 16; i++) for (let b = 0; b < 4; b++) { const j = i ^ (1 << b); if (j > i) HYPER_E.push([i, j]); }
+// each cell is the 8 corners sharing one fixed coordinate; its other three coordinates become the cube's local x/y/z
+const TESS_SLOTS = [[0, 0, 0], [0, -2, 0], [0, 2, 0], [0, 4, 0], [-2, 0, 0], [2, 0, 0], [0, 0, -2], [0, 0, 2]];
+const TESS_CELLS = [[3, -1], [1, -1], [1, 1], [3, 1], [0, -1], [0, 1], [2, -1], [2, 1]].map(([ax, sg], ci) => {
+  const verts = [], net = [];
+  for (let i = 0; i < 16; i++) {
+    const v = HYPER_V[i]; if (v[ax] !== sg) continue;
+    const loc = v.filter((_, j) => j !== ax); verts.push(i);
+    net.push(loc.map((u, j) => TESS_SLOTS[ci][j] + u * .92 - (j === 1 ? 1 : 0)));  // a little gap between cubes; centred on the cross
+  }
+  const edges = []; for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const va = HYPER_V[verts[a]], vb = HYPER_V[verts[b]]; if (va.filter((x, j) => x !== vb[j]).length === 1) edges.push([a, b]); }
+  return { verts, net, edges };
+});
+const CUBE_V = Array.from({ length: 8 }, (_, i) => [0, 1, 2].map(b => (i >> b & 1) ? 1 : -1));
+const CUBE_E = []; for (let i = 0; i < 8; i++) for (let b = 0; b < 3; b++) { const j = i ^ (1 << b); if (j > i) CUBE_E.push([i, j]); }
+const MORPH_KEYS = [
+  v => v,                                                                                                    // cube
+  ([x, y, z]) => { const a = y * Math.PI / 4; return [x * Math.cos(a) - z * Math.sin(a), y * 1.1, x * Math.sin(a) + z * Math.cos(a)]; },  // twisted
+  ([x, y, z]) => { const s = x * y * z > 0 ? 1.55 : .4; return [x * s, y * s, z * s]; },                       // spiky star
+  ([x, y, z]) => y > 0 ? [x * .1, 1.7, z * .1] : [x * 1.25, -.55, z * 1.25],                                  // pyramid
+  ([x, y, z]) => [x * 1.45, y * .16, z * 1.45],                                                              // flat tile
+  ([x, y, z]) => [x * .5, y * 1.75, z * .5],                                                                 // pillar
+];
+// each formation places cube i of N; a third entry of true keeps the shape facing the viewer while the rest of the shell turns
+const shellSide = N => Math.round(Math.cbrt(N));
+// a stepped pyramid: square layers shrinking upward, anything left over stacks into a spire on top
+function pyramidSpot(i, N) {
+  let side = 1; while (side * side + (side > 1 ? (side - 1) * (side - 1) : 0) < N * .75) side++;
+  let y = 2.6, rest = i;
+  for (let sd = side; sd >= 1; sd--) { if (rest < sd * sd) return [(rest % sd - (sd - 1) / 2) * 1.6, y, (((rest / sd) | 0) - (sd - 1) / 2) * 1.6]; rest -= sd * sd; y -= 1.5; }
+  return [0, y - rest * 1.5, 0];
+}
+const SHELL_FORMS = [
+  [(i, t, N) => { const g = shellSide(N), h = (g - 1) / 2, sp = 6 / Math.max(2, g); return [(i % g - h) * sp, (((i / g) | 0) % g - h) * sp, (((i / (g * g)) | 0) - h) * sp]; }, N => 2.46 / Math.max(3, shellSide(N))],  // puzzle cube
+  [(i, t, N) => { const y = 1 - (i + .5) / N * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * r * 3.4, y * 3.4, Math.sin(a) * r * 3.4]; }, N => .6 * Math.sqrt(27 / N)],  // sphere
+  [(i, t, N) => { const h = ((i / 2) | 0) / Math.max(1, N / 2 - 1) * 7.6 - 3.8, a = h * .95 + t * 1.2 + (i % 2) * Math.PI; return [Math.cos(a) * 2.3, h, Math.sin(a) * 2.3]; }, N => .55 * Math.sqrt(27 / N) * 1.2],  // DNA double helix
+  [(i, t, N) => { const a = i / N * TAU + t * .8; return [Math.cos(a) * 3.8, Math.sin(a * 3 + t * 2) * .5, Math.sin(a) * 3.8]; }, N => .62 * Math.sqrt(27 / N) * 1.2],  // halo ring
+  [(i, t, N) => pyramidSpot(i, N), N => .8 * Math.sqrt(27 / N)],  // stepped pyramid
+  [(i, t, N) => { const a = i / N * TAU + t * .6, d = 1 + Math.sin(a) ** 2; return [3.9 * Math.cos(a) / d, 3.9 * Math.sin(a) * Math.cos(a) / d * 1.3, Math.sin(a * 2 + t) * .6]; }, N => .55 * Math.sqrt(27 / N) * 1.2, true],  // infinity sign
+  [(i, t, N) => { const cols = Math.ceil(N / 4), gx = i % cols - (cols - 1) / 2, gz = ((i / cols) | 0) - 1.5; return [gx * 8 / cols, 2.4 + Math.sin(gx * .8 + gz + t * 3) * .75, gz * 1.3]; }, N => .5 * Math.sqrt(27 / N) * 1.2],  // wave
+  [(i, t, N) => { const arms = Math.floor((N - 1) / 6), dir = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]][i % 6], r = (i / 6) | 0; if (r >= arms) return [0, 0, 0]; return dir.map(u => u * (1.2 + r * 3.4 / Math.max(1, arms - 1))); }, N => .5 * Math.sqrt(27 / N) * 1.3],  // starburst
+];
 const ARC_BANDS = ['#ff4b4b', '#ff9a3d', '#ffe14d', '#5fe36b', '#4fb3ff', '#9b6bff'];
 const KB_ROWS = ['qwertyuiop', 'asdfghjkl;', 'zxcvbnm,./', ' '];
 const smash = n => Array.from({ length: n }, () => 'gehgsjdjkjfgasdfqwerzxcv'[(Math.random() * 24) | 0]).join('');
@@ -3567,6 +3791,156 @@ const FX = {
     pts.forEach(([x, y], i) => { const tw = .55 + .45 * Math.sin(fx.t * 2.2 + i * 1.9), s = (L.s || 5) * k * (i % 3 ? .7 : 1); c.globalAlpha = tw; c.fillStyle = fx.col(L, i); starPath(c, x, y, s * tw, s * .2, 0, 4); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(x - k, y - k, 2 * k, 2 * k); });
     c.globalAlpha = 1;
   } },
+  // a tesseract turning through the fourth dimension: rotate in the xw and zw planes, tumble in yz, then project 4D → 3D → 2D
+  hypercube: { split: true, draw(fx, L, c, P, phase) {
+    const k = P.k, r = (L.r || 80) * k, x0 = P.cx, y0 = P.cy + (L.y || 0) * k, t = fx.t * (L.spin || .6), back = phase === 'back';
+    const a1 = Math.cos(t), b1 = Math.sin(t), a2 = Math.cos(t * .7), b2 = Math.sin(t * .7), a3 = Math.cos(t * .45 + 1), b3 = Math.sin(t * .45 + 1);
+    const pts = HYPER_V.map(([x, y, z, w]) => {
+      let X = x * a1 - w * b1, W = x * b1 + w * a1;
+      let Z = z * a2 - W * b2; W = z * b2 + W * a2;
+      const Y = y * a3 - Z * b3; Z = y * b3 + Z * a3;
+      const p4 = 3 / (3 - W), p3 = 3 / (3 + Z * p4 * .5);
+      return [x0 + X * p4 * p3 * r * .45, y0 + Y * p4 * p3 * r * .45, Z, W];
+    });
+    // edges facing away draw strong behind Clawd; nearer ones stay faint so Clawd stays readable
+    c.lineCap = 'round';
+    for (const pass of P.low ? [1] : [0, 1]) HYPER_E.forEach(([a, b]) => {
+      if ((pts[a][2] + pts[b][2] >= 0) !== back) return;
+      // the deeper an edge sits in the 4th dimension, the further its colour shifts from the first colour to the second
+      const wq = clamp((pts[a][3] + pts[b][3]) / 4 + .5, 0, 1); c.strokeStyle = mixHex(fx.col(L, 0), fx.col(L, 1), wq);
+      c.lineWidth = (L.w || 1.6) * k * (pass ? 1 : 4); c.globalAlpha = (pass ? 1 : .2) * (back ? .9 : .45); c.globalCompositeOperation = pass ? 'source-over' : 'lighter';
+      c.beginPath(); c.moveTo(pts[a][0], pts[a][1]); c.lineTo(pts[b][0], pts[b][1]); c.stroke();
+    });
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = '#ffffff';
+    for (const [px, py, pz, pw] of pts) if ((pz >= 0) === back) { const sz = (1.6 + pw * .6) * k; c.globalAlpha = back ? .9 : .5; c.fillRect(px - sz, py - sz, sz * 2, sz * 2); }
+    c.globalAlpha = 1;
+  } },
+  // The Tesseract's centrepiece: a hypercube turning through 4D that every ten seconds unfolds into its eight-cube cross,
+  // hangs there turning, then folds back up. Energy pulses race along the edges.
+  tesseract4d: { split: true, draw(fx, L, c, P, phase) {
+    const k = P.k, r = (L.r || 110) * k, x0 = P.cx, y0 = P.cy + (L.y || 0) * k, t = fx.t, back = phase === 'back';
+    const cyc = (t + 3) % 10.2, m = cyc < 5 ? 0 : cyc < 6.4 ? smooth((cyc - 5) / 1.4) : cyc < 8.8 ? 1 : 1 - smooth((cyc - 8.8) / 1.4);
+    const a = t * (L.spin || .5), a1 = Math.cos(a), b1 = Math.sin(a), a2 = Math.cos(a * .7), b2 = Math.sin(a * .7), a3 = Math.cos(a * .45 + 1), b3 = Math.sin(a * .45 + 1);
+    // folded: rotate in 4D and project down to 3D
+    const F = HYPER_V.map(([x, y, z, w]) => {
+      let X = x * a1 - w * b1, W = x * b1 + w * a1, Z = z * a2 - W * b2; W = z * b2 + W * a2;
+      const Y = y * a3 - Z * b3; Z = y * b3 + Z * a3; const p4 = 3 / (3 - W);
+      return [X * p4 * .55, Y * p4 * .55, Z * p4 * .55, W];
+    });
+    // unfolded: the cross turns slowly in plain 3D
+    const ny = a * .8, cy = Math.cos(ny), sy = Math.sin(ny), tx = .38, cx2 = Math.cos(tx), sx2 = Math.sin(tx);
+    const net = ([x, y, z]) => { const X = x * cy + z * sy, Z0 = -x * sy + z * cy, Y = y * cx2 - Z0 * sx2, Z = y * sx2 + Z0 * cx2; return [X * .34, Y * .34, Z * .34]; };
+    const scr = ([x, y, z]) => { const p = 4 / (4 + z); return [x0 + x * p * r, y0 + y * p * r, z]; };
+    const cells = TESS_CELLS.map(cell => cell.verts.map((vi, j) => { const f = F[vi], n = net(cell.net[j]); return scr([lerp(f[0], n[0], m), lerp(f[1], n[1], m), lerp(f[2], n[2], m)]); }));
+    c.lineCap = 'round';
+    // each cell in its own colour, with a wide soft glow under a thin bright line; nearer edges stay lighter so Clawd reads through
+    for (const pass of P.low ? [1] : [0, 1]) {
+      cells.forEach((pts, ci) => {
+        c.strokeStyle = fx.col(L, ci); c.lineWidth = pass ? (L.w || 2) * k : (L.w || 2) * k * 3; c.globalAlpha = (pass ? 1 : .13) * (back ? .95 : .5) * (.75 + .25 * m);
+        c.globalCompositeOperation = pass ? 'source-over' : 'lighter';
+        c.beginPath();
+        for (const [ea, eb] of TESS_CELLS[ci].edges) { if ((pts[ea][2] + pts[eb][2] >= 0) !== back) continue; c.moveTo(pts[ea][0], pts[ea][1]); c.lineTo(pts[eb][0], pts[eb][1]); }
+        c.stroke();
+      });
+    }
+    c.globalCompositeOperation = 'lighter';
+    // energy racing along the edges
+    c.fillStyle = '#ffffff';
+    for (let i = 0; i < (P.low ? 6 : 14); i++) {
+      const u = t * 1.3 + i * .37, q = u % 1, h = hash01(Math.floor(u) * 9.1 + i * 3.3), ci = (h * 8) | 0, ed = TESS_CELLS[ci].edges[(hash01(h * 77) * 12) | 0], pa = cells[ci][ed[0]], pb = cells[ci][ed[1]];
+      if ((pa[2] + pb[2] >= 0) !== back) continue;
+      const x = lerp(pa[0], pb[0], q), y = lerp(pa[1], pb[1], q), sz = 2.2 * k;
+      c.globalAlpha = .35; c.beginPath(); c.arc(x, y, sz * 3, 0, TAU); c.fill(); c.globalAlpha = 1; c.fillRect(x - sz, y - sz, sz * 2, sz * 2);
+    }
+    // glowing corners
+    for (const pts of cells) for (const [px, py, pz] of pts) if ((pz >= 0) === back) { c.globalAlpha = back ? .9 : .55; c.fillRect(px - 1.5 * k, py - 1.5 * k, 3 * k, 3 * k); }
+    c.globalAlpha = 1;
+  } },
+  // a tear in space behind Clawd: a jagged slit with magenta and cyan edges that breathes open and shut, stars inside
+  rift: { phase: 'back', draw(fx, L, c, P) {
+    const k = P.k, h = (L.h || 240) * k, w = (L.w || 28) * k, x0 = P.cx, y0 = P.cy + (L.y || -60) * k, t = fx.t, n = 20, open = .7 + .3 * Math.sin(t * 1.6), jit = Math.floor(t * 8);
+    const side = sd => Array.from({ length: n + 1 }, (_, i) => { const q = i / n, env = Math.pow(Math.sin(q * Math.PI), .8); return [x0 + sd * w * env * open + (hash01(i * 3.7 + jit + sd) - .5) * 7 * k * env, y0 - h / 2 + q * h]; });
+    const Lp = side(-1), Rp = side(1), path = () => { c.beginPath(); Lp.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); for (let i = n; i >= 0; i--) c.lineTo(...Rp[i]); c.closePath(); };
+    c.save(); c.globalCompositeOperation = 'source-over'; path();
+    const g = c.createLinearGradient(x0 - w, 0, x0 + w, 0); g.addColorStop(0, '#1a0030'); g.addColorStop(.5, '#03000a'); g.addColorStop(1, '#001a2a');
+    c.fillStyle = g; c.globalAlpha = .92; c.fill(); c.clip();
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = '#ffffff';
+    for (let i = 0; i < 26; i++) { const yy = y0 - h / 2 + ((hash01(i * 5.3) + t * (.05 + hash01(i) * .1)) % 1) * h, xx = x0 + (hash01(i * 9.1) - .5) * w * 1.6, tw = .4 + .6 * Math.abs(Math.sin(t * 3 + i)); c.globalAlpha = tw; c.fillRect(xx - k, yy - k, 2 * k, 2 * k); }
+    c.restore();
+    // chromatic edges: magenta to the left, cyan to the right, white-hot core line
+    c.save(); c.lineJoin = 'round';
+    for (const [dx, col, lw, al] of [[-3 * k, '#ff4fd8', 7 * k, .45], [3 * k, '#7af5ff', 7 * k, .45], [0, '#ffffff', 1.8 * k, .95]]) { c.translate(dx, 0); path(); c.strokeStyle = col; c.lineWidth = lw; c.globalAlpha = al; c.stroke(); c.translate(-dx, 0); }
+    c.restore();
+    // light leaking out of the tear
+    const lg = c.createRadialGradient(x0, y0, 0, x0, y0, h * .7); lg.addColorStop(0, rgba('#b58cff', .3 * open)); lg.addColorStop(1, rgba('#b58cff', 0));
+    c.fillStyle = lg; c.fillRect(x0 - h * .7, y0 - h * .7, h * 1.4, h * 1.4);
+  } },
+  // a ring of cubes orbiting Clawd, each one endlessly morphing: cube → twisted → spiky star → pyramid → flat tile → pillar → cube
+  morphcubes: { split: true, draw(fx, L, c, P, phase) {
+    const k = P.k, n = L.n || 6, R = (L.r || 150) * k, tilt = L.tilt ?? .28, t = fx.t, back = phase === 'back', K = MORPH_KEYS.length;
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = t * (L.spin || .5) + i * TAU / n, z = Math.sin(a); if ((z < 0) !== back) continue;
+      const cx = P.cx + Math.cos(a) * R, cy = P.cy + (L.y || 0) * k + z * R * tilt + Math.sin(t * 1.8 + i * 2) * 6 * k;
+      // hold each shape for a moment, then morph to the next; every cube runs its own clock
+      const ph = t * (L.speed || .45) + i * 1.37, seg = Math.floor(ph), e = smooth(clamp(((ph % 1) - .5) / .5, 0, 1));
+      const A = MORPH_KEYS[(seg + i) % K], B = MORPH_KEYS[(seg + i + 1) % K];
+      const ry = t * 1.1 + i, rx = t * .7 + i * .5, cyy = Math.cos(ry), syy = Math.sin(ry), cxx = Math.cos(rx), sxx = Math.sin(rx), sz = (L.s || 16) * k * (1 + .2 * z);
+      const pts = CUBE_V.map(v => {
+        const p = A(v), q = B(v), x = lerp(p[0], q[0], e), y = lerp(p[1], q[1], e), zz = lerp(p[2], q[2], e);
+        const X = x * cyy + zz * syy, Z0 = -x * syy + zz * cyy, Y = y * cxx - Z0 * sxx;
+        return [cx + X * sz, cy + Y * sz];
+      });
+      const col = fx.col(L, i), shade = (.7 + .3 * z);
+      for (const pass of P.low ? [1] : [0, 1]) {
+        c.globalCompositeOperation = pass ? 'source-over' : 'lighter'; c.strokeStyle = col; c.lineWidth = (L.w || 1.8) * k * (pass ? 1 : 3.5); c.globalAlpha = (pass ? .95 : .2) * shade;
+        c.beginPath(); for (const [u, v] of CUBE_E) { c.moveTo(...pts[u]); c.lineTo(...pts[v]); } c.stroke();
+      }
+      // a flash at the heart of the cube as it snaps into its next shape
+      c.globalCompositeOperation = 'lighter'; const fl = Math.max(0, 1 - Math.abs((ph % 1) - .98) * 12);
+      if (fl > 0) { c.globalAlpha = fl; drawShape(c, 'orb', cx, cy, sz * 1.4, 0, col); }
+      c.globalAlpha = shade; c.fillStyle = '#ffffff'; for (const [px, py] of pts) c.fillRect(px - k, py - k, 2 * k, 2 * k);
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+  } },
+  // 27 little cubes that keep rebuilding themselves into new shapes: puzzle cube (whose slices twist) → sphere → DNA helix →
+  // halo ring → stepped pyramid → infinity sign → wave → starburst → back. They fly between shapes in a staggered wave, tumbling as they go.
+  cubeshell: { split: true, draw(fx, L, c, P, phase) {
+    const k = P.k, R = (L.r || 180) * k, x0 = P.cx, y0 = P.cy + (L.y || 0) * k, t = fx.t, back = phase === 'back', F = SHELL_FORMS.length, N = L.n || 27, g = shellSide(N);
+    const hold = L.hold || 4.2, tr = 1.6, per = hold + tr, tt = t + 1, idx = Math.floor(tt / per) % F, u = clamp(((tt % per) - hold) / tr, 0, 1), to = (idx + 1) % F;
+    // puzzle-cube twists only while it is holding the cube shape
+    const step = Math.floor(t / 1.6), q = smooth(clamp((t % 1.6) / .6, 0, 1)), ax = (hash01(step * 3.1) * 3) | 0, layer = (hash01(step * 7.7) * g) | 0, ang = q * Math.PI / 2 * (hash01(step * 1.9) < .5 ? 1 : -1);
+    const ca = Math.cos(ang), sa = Math.sin(ang), twisting = idx === 0 && u === 0;
+    const ry = t * (L.spin || .3), rx = .42, cy = Math.cos(ry), sy = Math.sin(ry), cx2 = Math.cos(rx), sx2 = Math.sin(rx);
+    const tw = ([x, y, z]) => ax === 0 ? [x, y * ca - z * sa, y * sa + z * ca] : ax === 1 ? [x * ca + z * sa, y, -x * sa + z * ca] : [x * ca - y * sa, x * sa + y * ca, z];
+    const proj = ([x, y, z]) => { const X = x * cy + z * sy, Z0 = -x * sy + z * cy, Y = y * cx2 - Z0 * sx2, Z = y * sx2 + Z0 * cx2, p = 4 / (4 + Z * .45); return [x0 + X * p * R * .33, y0 + Y * p * R * .33, Z]; };
+    const flare = Math.sin(u * Math.PI);  // everything brightens mid-flight
+    c.lineCap = 'round';
+    for (let gi = 0; gi < N; gi++) {
+      // each cube leaves a moment after the last, so the change ripples through the shape
+      const e = smooth(clamp(u * 1.5 - hash01(gi * 5.7) * .5, 0, 1)), A = SHELL_FORMS[idx], B = SHELL_FORMS[to];
+      const face = p => [p[0] * cy - p[2] * sy, p[1], p[0] * sy + p[2] * cy];  // undoes the shell's turn
+      let pa = A[0](gi, t, N), pb = B[0](gi, t, N); if (A[2]) pa = face(pa); if (B[2]) pb = face(pb);
+      const pos = [lerp(pa[0], pb[0], e), lerp(pa[1], pb[1], e), lerp(pa[2], pb[2], e)], size = lerp(A[1](N), B[1](N), e);
+      // cubes tumble whenever they aren't locked into the puzzle cube, and spin hard while flying
+      const cubeness = idx === 0 ? 1 - e : to === 0 ? e : 0, spin = (1 - cubeness) * (t * (.6 + hash01(gi) * .9) + gi) + Math.sin(e * Math.PI) * 2.5 * (hash01(gi * 2.1) - .5) * 2;
+      const c1 = Math.cos(spin), s1 = Math.sin(spin), c2 = Math.cos(spin * .7), s2 = Math.sin(spin * .7);
+      const twist = twisting && [gi % g, ((gi / g) | 0) % g, (gi / (g * g)) | 0][ax] === layer;
+      const corners = CUBE_V.map(([vx, vy, vz]) => {
+        let x = vx * size, y = vy * size, z = vz * size;
+        const X = x * c1 - z * s1, Z = x * s1 + z * c1, Y = y * c2 - Z * s2, Z2 = y * s2 + Z * c2;
+        let p = [pos[0] + X, pos[1] + Y, pos[2] + Z2];
+        if (twist) p = tw(p);
+        return proj(p);
+      });
+      const zc = corners.reduce((sum, p) => sum + p[2], 0) / 8; if ((zc >= 0) !== back) continue;
+      c.strokeStyle = fx.col(L, gi); c.lineWidth = (L.w || 1.1) * k * (twist && q < 1 ? 1.8 : 1 + flare * .6);
+      c.globalAlpha = Math.min(1, (back ? .55 : .22) * (1 + flare * 1.2) * (twist && q < 1 ? 1.6 : 1));
+      c.beginPath(); for (const [ea, eb] of CUBE_E) { c.moveTo(corners[ea][0], corners[ea][1]); c.lineTo(corners[eb][0], corners[eb][1]); } c.stroke();
+    }
+    c.globalAlpha = 1;
+  } },
   void: { phase: 'back', draw(fx, L, c, P) {
     const k = P.k, r = (L.r || 44) * k, x = P.cx, y = P.cy + (L.y || 0) * k, prev = c.globalCompositeOperation;
     c.globalCompositeOperation = 'source-over';
@@ -3906,6 +4280,7 @@ function worldObjects() {
   ];
   for (const d of DROPS) out.push({ z: d.z, draw: () => drawDrop(d) });
   for (const b of Bots.list) out.push({ z: b.z, draw: () => drawBot(b) });
+  for (const p of Online.peers.values()) out.push({ z: p.z, draw: () => drawBot(p) });
   if (TRIAL) TRIAL.stones.forEach((st, i) => out.push({ z: st.z - .001, draw: () => drawTrialStone(st, i) }));
   if (D.totem.until > Date.now()) out.push({ z: .22, draw: drawTotemPole });
   return out;
@@ -4270,7 +4645,7 @@ function drawBot(b) {
   let y = G.top - 30 * k;
   if (a) { drawTitle(ctx, a, G); y = G.top - ((a.titleLift ?? (a.vfx.some(l => l.t === 'halo' || l.t === 'crown') ? 62 : 42)) + 30) * k; }
   worldLabel(ctx, b.name, gx, gy + 16 * k, k, b.pal.light, 10);
-  worldLabel(ctx, b.friend ? 'AI PLAYER · ★ FRIEND' : 'AI PLAYER', gx, gy + 26 * k, k, b.friend ? '#ffd23f' : '#9aa6b8', 7);
+  worldLabel(ctx, b.label || (b.friend ? 'AI PLAYER · ★ FRIEND' : 'AI PLAYER'), gx, gy + 26 * k, k, b.labelColor || (b.friend ? '#ffd23f' : '#9aa6b8'), 7);
   if (b.pop) {
     const q = b.pop.t / 1.8;
     ctx.save(); ctx.globalAlpha = q < .75 ? 1 : (1 - q) / .25;
@@ -4431,6 +4806,7 @@ const Trade = {
   // ---- the trade itself ----
   // quiet: they're opening it to hand you something, so they skip the usual greeting
   start(b, theyAsked, quiet) {
+    if (PTrade.peer) return;
     Object.assign(this, { bot: b, mine: emptyOffer(), theirs: emptyOffer(), gifts: emptyOffer(), promise: null, asked: {}, youOK: false, botOK: false, count: 0, log: [], lowballs: 0, allIn: false, idleT: 0, nudged: false, typing: false, pending: 0, wasted: false, free: false, greedMul: 1, flags: {} });
     b.trading = true; b.auto = false;
     Inspect.close(); closePanel(); this.closeMenu(); Chat.close();
@@ -4993,6 +5369,7 @@ function renderFriends() {
 }
 function renderServers() {
   if (panelTab.servers === 'friends') return renderFriends();
+  if (panelTab.servers === 'online') return renderOnline();
   const order = [...Servers.list].sort((a, b) => (b === Servers.cur) - (a === Servers.cur) || (auraOf(Servers.best(b))?.rarity || 0) - (auraOf(Servers.best(a))?.rarity || 0));
   return `<div class="meta" style="margin-bottom:10px">Hop between servers to find good people. Each server has its own AI players: <b style="color:${SERVER_KINDS.pro.color}">Pro</b> and <b style="color:${SERVER_KINDS.legends.color}">Legends</b> servers are full of lucky rollers with rare auras and deep pockets. Everyone remembers you if you come back. You're on <b>${esc(Servers.cur.name)}</b>.</div>
     <div class="row" style="margin-bottom:12px"><button class="btn sbtn" data-act="srvrefresh">Refresh list</button></div>
@@ -5007,17 +5384,348 @@ function renderServers() {
 // public chat: press Enter to talk to everyone on the server
 const Chat = {
   el: $('#chatbar'), input: $('#chatIn'),
-  open() { if (Trade.bot) return; this.el.classList.add('open'); document.body.classList.add('chatting'); this.input.focus(); },
+  open() { if (Trade.bot || PTrade.peer) return; this.el.classList.add('open'); document.body.classList.add('chatting'); this.input.focus(); },
   close() { this.el.classList.remove('open'); document.body.classList.remove('chatting'); this.input.value = ''; this.input.blur(); },
   send() {
     const text = this.input.value.trim().slice(0, 120); this.close(); if (!text) return;
     feed(`${meTag()}<b style="color:#f3a68a">Clawd</b>: ${esc(text)}`); Clawd.bubble = { text, t: 0 };
-    Bots.hear(text);
+    Bots.hear(text); Online.chat(text);
   },
 };
 Chat.input.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') Chat.send(); else if (e.key === 'Escape') Chat.close(); });
 $('#chatBtn').addEventListener('click', () => { Chat.open(); $('#chatBtn').blur(); });
 document.addEventListener('keydown', e => { if (e.target.id === 'tmsg' && e.key === 'Enter') { Trade.chat(e.target.value); e.target.value = ''; } });
+
+/* ---------- online play: real people on the same online server (python3 online_server.py) ---------- */
+// The server only passes messages along; everyone's save stays in their own browser. Other players show up next to the
+// AI players wherever you are, with their aura, emotes, chat bubbles and big rolls.
+const ONLINE_KEY = 'clawds-rng.online.v1', ONLINE_COLS = ['#d97757', ...BOT_PALS.map(p => p.body)];
+const onlinePal = col => BOT_PALS.find(p => p.body === col) || { body: col, light: mixHex(col, '#ffffff', .35), shade: mixHex(col, '#000000', .3) };
+const Online = {
+  avail: null, checking: false, status: 'off', id: null, token: null, name: '', es: null, peers: new Map(), sendT: 0, busy: false, retry: 0, retryT: null, err: '',
+  prefs: (() => { const d = { name: 'Clawd', color: '#d97757', auto: false }; try { return { ...d, ...JSON.parse(localStorage.getItem(ONLINE_KEY) || '{}') }; } catch { return d; } })(),
+  savePrefs() { try { localStorage.setItem(ONLINE_KEY, JSON.stringify(this.prefs)); } catch {} },
+  get on() { return this.status === 'on'; },
+  // is this copy of the game being served by the online server?
+  async check() {
+    if (this.checking) return this.avail; this.checking = true;
+    try { const r = await fetch('/mp/ping', { cache: 'no-store' }), j = r.ok ? await r.json() : null; this.avail = j && j.ok ? j : false; }
+    catch { this.avail = false; }
+    this.checking = false; this.refresh(true); return this.avail;
+  },
+  myState() {
+    return { x: Clawd.x, z: Clawd.z, dir: Clawd.dir, mv: Clawd.moving, walk: Clawd.walk % 1e6, hover: Clawd.hover, lift: Clawd.lift, open: Clawd.open, key: D.equipped || null, emote: Clawd.emote?.type || null };
+  },
+  async post(path, body = {}) {
+    const r = await fetch(path, { method: 'POST', body: JSON.stringify({ id: this.id, token: this.token, ...body }) });
+    if (r.status === 404) this.lost();
+    return r.json().catch(() => ({ ok: false }));
+  },
+  async connect() {
+    if (this.status !== 'off') return;
+    clearTimeout(this.retryT); this.status = 'connecting'; this.err = ''; this.refresh(true);
+    try {
+      const r = await fetch('/mp/join', { method: 'POST', body: JSON.stringify({ name: this.prefs.name, color: this.prefs.color, s: this.myState() }) }), j = await r.json();
+      if (!j.ok) throw new Error(j.msg || 'Could not join.');
+      this.id = j.id; this.token = j.token; this.name = j.name; this.peers.clear();
+      for (const p of j.players) this.upsert(p);
+      this.listen(); this.status = 'on'; this.retry = 0; this.prefs.auto = true; this.savePrefs();
+      const n = this.peers.size;
+      feed(`<span style="color:#7ee081">[Online]</span> You're online as <b style="color:${this.prefs.color}">${esc(this.name)}</b>. ${n ? `${n} other player${n > 1 ? 's are' : ' is'} here.` : 'Nobody else is on yet.'}`);
+      toast(`Online as <b>${esc(this.name)}</b>`, 'good'); Sfx.click();
+    } catch (e) {
+      this.status = 'off'; this.err = e instanceof TypeError ? 'Could not reach the online server.' : e.message;
+      if (this.prefs.auto) this.again();
+    }
+    this.refresh(true);
+  },
+  listen() {
+    this.es?.close();
+    const es = this.es = new EventSource(`/mp/stream?id=${encodeURIComponent(this.id)}&token=${encodeURIComponent(this.token)}`);
+    es.onmessage = e => { try { this.onMsg(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+    // while the browser retries a dropped stream, hide the other players instead of leaving them frozen in place
+    es.onerror = () => { if (es !== this.es) return; if (es.readyState === EventSource.CLOSED) this.lost(); else { this.peers.clear(); this.refresh(true); } };
+  },
+  // the connection dropped (the server restarted, the Wi-Fi blipped, or we timed out): rejoin, waiting longer each try
+  lost() {
+    if (this.status !== 'on') return;
+    this.es?.close(); this.es = null; this.id = this.token = null; this.peers.clear(); this.status = 'off';
+    feed('<span style="color:#ff8a80">[Online]</span> Lost the connection. Reconnecting…');
+    this.again(); this.refresh(true);
+  },
+  again() { clearTimeout(this.retryT); this.retryT = setTimeout(() => this.connect(), Math.min(15000, 1500 * 2 ** this.retry++)); },
+  leave() { if (this.id) navigator.sendBeacon?.('/mp/leave', JSON.stringify({ id: this.id, token: this.token })); },
+  disconnect() {
+    clearTimeout(this.retryT); this.prefs.auto = false; this.savePrefs(); this.leave();
+    this.es?.close(); this.es = null; this.id = this.token = null; this.peers.clear();
+    if (this.status === 'on') feed('<span style="color:#7ee081">[Online]</span> You went offline.');
+    this.status = 'off'; this.err = ''; this.refresh(true);
+  },
+  upsert(p) {
+    let q = this.peers.get(p.id);
+    if (!q) {
+      const s = p.s || {};
+      q = { id: p.id, name: p.name, color: p.color, pal: onlinePal(p.color), label: 'PLAYER · ONLINE', labelColor: '#7ee081', online: true,
+        x: s.x || 0, z: s.z ?? .5, tx: s.x || 0, tz: s.z ?? .5, vx: 0, walk: 0, moving: false, hover: 0, lift: 0, open: .1, dir: 1, blink: rand(1, 4), blinkT: 0,
+        emote: null, lastEmote: null, key: undefined, fx: new AuraFX(null), bubble: null, pop: null, s: {} };
+      this.peers.set(p.id, q);
+    }
+    const s = q.s = p.s || {};
+    q.tx = s.x ?? q.tx; q.tz = s.z ?? q.tz; q.dir = s.dir || q.dir; q.moving = !!s.mv;
+    if (s.key !== q.key) { q.key = s.key; q.fx = new AuraFX(auraOf(s.key)); }
+    if (s.emote !== q.lastEmote) { q.lastEmote = s.emote; if (s.emote && EMOTES[s.emote]) q.emote = { type: s.emote, t: 0 }; }
+    return q;
+  },
+  onMsg(m) {
+    const tag = '<span style="color:#7ee081">[Online]</span>', who = m => `<b style="color:${m.color}">${esc(m.name)}</b>`;
+    if (m.t === 'snap') {
+      const ids = new Set(m.players.map(p => p.id));
+      for (const p of m.players) this.upsert(p);
+      let gone = false; for (const id of this.peers.keys()) if (!ids.has(id)) { this.peers.delete(id); gone = true; }
+      this.refresh(gone);
+    } else if (m.t === 'join') { feed(`${tag} ${who(m)} came online.`); Sfx.click(); this.refresh(true); }
+    else if (m.t === 'leave') { this.peers.delete(m.id); feed(`${tag} ${who(m)} went offline.`); this.refresh(true); }
+    else if (m.t === 'chat') {
+      const q = this.peers.get(m.id); if (q) q.bubble = { text: m.text, t: 0 };
+      feed(`${tag} ${who(m)}: ${esc(m.text)}`);
+    } else if (m.t === 'trade') { if (m.m && typeof m.m === 'object') PTrade.onMsg(m, m.m); }
+    else if (m.t === 'roll') {
+      const a = auraOf(m.key); if (!a) return;
+      const q = this.peers.get(m.id); if (q) q.pop = { a, t: 0 };
+      const g = a.rarity >= 1e6;
+      feed(`<span style="color:${g ? '#ff7a45' : '#7ee081'}">[${g ? 'GLOBAL' : 'Online'}]</span> ${who(m)} HAS FOUND ${auraNameHTML(a, 13)}, CHANCE OF ${oneIn(a)}`);
+      if (g) toast(`${who(m)} found ${auraNameHTML(a, 13)}!`, 'good');
+    }
+  },
+  update(dt) {
+    if (this.on && (this.sendT -= dt) <= 0 && !this.busy) {
+      this.sendT = .1; this.busy = true;
+      this.post('/mp/state', { s: this.myState() }).catch(() => { this.sendT = 2; }).finally(() => { this.busy = false; });  // server unreachable: try less often
+    }
+    const f = 1 - Math.exp(-dt * 12);
+    for (const q of this.peers.values()) {
+      const s = q.s, px = q.x;
+      if (Math.abs(q.tx - q.x) > 500) q.x = q.tx; else q.x = lerp(q.x, q.tx, f);
+      q.z = lerp(q.z, q.tz, f); q.vx = dt > 0 ? (q.x - px) / dt : 0;
+      if (q.moving) q.walk += dt * (1.6 + Math.abs(q.vx) / 120);
+      q.hover = lerp(q.hover, s.hover || 0, f); q.lift = lerp(q.lift, s.lift || 0, f); q.open = lerp(q.open, s.open ?? .12, f);
+      q.blink -= dt; q.blinkT -= dt; if (q.blink <= 0) { q.blinkT = .12; q.blink = rand(2, 5); }
+      if (q.emote && (q.emote.t += dt) > EMOTES[q.emote.type].dur) q.emote = null;
+      if (q.bubble && (q.bubble.t += dt) > 3.4) q.bubble = null;
+      if (q.pop && (q.pop.t += dt) > 1.8) q.pop = null;
+      q.fx.update(dt);
+    }
+  },
+  hit(cx, cy) {
+    for (const q of this.peers.values()) {
+      const [gx, gy, k] = worldToScreen(q.x, q.z), G = clawdGeo(gx, gy, k, q);
+      if (Math.abs(cx - gx) < 13 * G.u && cy > G.top - 4 * G.u && cy < G.feet + 2 * G.u) return q;
+    }
+    return null;
+  },
+  // clicking a real player shows what they're wearing and waves at them
+  greet(q) {
+    const a = auraOf(q.key);
+    toast(`<b style="color:${q.color}">${esc(q.name)}</b> · real player · ${a ? `wearing ${auraNameHTML(a, 13)} <span class="meta">${oneIn(a)}</span>` : 'no aura on'}`);
+    Clawd.dir = Math.sign(q.x - Clawd.x) || Clawd.dir; Clawd.doEmote('wave');
+  },
+  chat(text) {
+    if (!this.on) return;
+    this.post('/mp/chat', { text }).then(j => { if (j.msg === 'slow down') toast('Slow down a little, your message was not sent online.', 'bad'); }).catch(() => {});
+  },
+  // rolls of 1 in 1,000 or rarer show up for everyone online
+  rolled(key) { const a = auraOf(key); if (this.on && a && a.rarity >= 1000) this.post('/mp/roll', { key }).catch(() => {}); },
+  // keep the Online button and the panel up to date; the panel is only redrawn when something it lists changed
+  refresh(panel) {
+    const b = $('#onlineBtn'), on = this.on;
+    b.classList.toggle('on', on); b.querySelector('em').textContent = on ? `${this.peers.size + 1} ON` : this.status === 'connecting' ? '…' : 'OFF';
+    if (panel && panelName === 'servers' && panelTab.servers === 'online' && document.activeElement?.id !== 'onlName') renderPanel();
+  },
+};
+/* ---------- trading with real players online ---------- */
+// Both players see both offers live, and any change clears both accepts. When both accept the same two offers a short
+// countdown runs, then each game checks it can still cover its side; only when both checks pass does each game swap its
+// own items. Messages go through the online server one at a time, in order.
+const ptCanon = o => slotsOf(o).sort().map(s => `${s}=${slotGet(o, s)}`).join(',');
+// everything you could put in a trade, sent along with your offer so the other player can see what to ask for
+function ptSpare() {
+  const o = emptyOffer();
+  for (const k in D.stored) { const n = spareCopies(D, k); if (n > 0) o.auras[k] = n; }
+  for (const id in D.potions.inv) if (D.potions.inv[id] > 0 && RECIPE[id]?.type === 'potion' && !RECIPE[id].hidden) o.potions[id] = D.potions.inv[id];
+  o.coins = D.coins; o.pearls = D.pearls; return o;
+}
+const offerPts = o => slotsOf(o).reduce((v, s) => v + unitPts(s) * slotGet(o, s), 0);
+const PTrade = {
+  el: $('#trade'), card: $('#ptreq'), q: Promise.resolve(),
+  peer: null, req: null, out: null, mine: null, theirs: null, theirInv: null, youOK: false, theyOK: null, count: 0, phase: '', phaseT: 0, myCheck: null, theirCheck: null, log: [],
+  send(id, m) { this.q = this.q.then(() => Online.post('/mp/trade', { to: id, m })).catch(() => {}); },
+  busy() { return !!(this.peer || Trade.bot); },
+  sig() { const p = { [Online.id]: ptCanon(this.mine), [this.peer.id]: ptCanon(this.theirs) }; return [Online.id, this.peer.id].sort().map(id => p[id]).join('|'); },
+  reset() { this.youOK = false; this.theyOK = null; this.count = 0; this.phase = ''; this.myCheck = this.theirCheck = null; },
+  openMenu(q, x, y) {
+    const a = auraOf(q.key), m = Trade.menu;
+    m.innerHTML = `<div><b style="color:${q.color}">${esc(q.name)}</b> <span class="npc real">PLAYER</span></div><div class="meta">real player · wearing ${a ? `${auraNameHTML(a, 13)} <span class="meta">${oneIn(a)}</span>` : 'nothing'}</div><div class="row"><button class="btn sbtn pri" data-act="ptrade">Trade</button><button class="btn sbtn" data-act="pwave">Wave</button></div>`;
+    m.style.left = clamp(x + 12, 8, innerWidth - 250) + 'px'; m.style.top = clamp(y - 20, 8, innerHeight - 130) + 'px';
+    m.classList.add('open'); Trade.menuBot = q;
+  },
+  // ---- asking and answering ----
+  request(q) {
+    Trade.closeMenu();
+    if (this.busy()) return toast('Finish your current trade first.', 'bad');
+    if (this.out && this.out.until > performance.now()) return toast(`You already asked <b>${esc(this.out.name)}</b>, give them a moment.`);
+    this.out = { id: q.id, name: q.name, until: performance.now() + 20000 }; this.send(q.id, { k: 'req' }); Sfx.click();
+    toast(`Trade request sent to <b style="color:${q.color}">${esc(q.name)}</b>.`);
+  },
+  answer(yes) {
+    const r = this.req; if (!r) return;
+    this.req = null; this.card.classList.remove('open');
+    if (!yes) return this.send(r.id, { k: 'no' });
+    if (this.busy() || !Online.peers.has(r.id)) { this.send(r.id, { k: 'busy' }); return toast('Finish your current trade first.', 'bad'); }
+    this.send(r.id, { k: 'yes' }); this.start(r);
+  },
+  start(p) {
+    Object.assign(this, { peer: { id: p.id, name: p.name, color: p.color }, mine: emptyOffer(), theirs: emptyOffer(), theirInv: null, log: [] }); this.reset();
+    Inspect.close(); closePanel(); Trade.closeMenu(); Chat.close();
+    this.el.classList.add('open'); this.sendOffer(); this.render(); Sfx.click();
+  },
+  close() { this.peer = null; this.reset(); this.el.classList.remove('open'); this.el.innerHTML = ''; },
+  cancel() { const p = this.peer; if (!p) return; this.send(p.id, { k: 'cancel' }); this.close(); toast('Trade cancelled.'); },
+  // ---- what comes in from the other player ----
+  onMsg(from, m) {
+    const tag = `<b style="color:${from.color}">${esc(from.name)}</b>`;
+    if (m.k === 'req') {
+      if (this.busy() || this.req) return this.send(from.id, { k: 'busy' });
+      this.req = { id: from.id, name: from.name, color: from.color, left: 20 };
+      this.card.innerHTML = `<div>${tag} <span class="npc real">PLAYER</span> wants to trade with you</div><div class="row"><button class="btn sbtn pri" data-act="ptyes">Accept</button><button class="btn sbtn" data-act="ptno">Decline</button></div><div class="treqbar"><i></i></div>`;
+      this.card.classList.add('open'); Sfx.tick?.(6); return;
+    }
+    if (m.k === 'yes') { if (this.out?.id === from.id && !this.busy()) { this.out = null; this.start(from); } else this.send(from.id, { k: 'cancel' }); return; }
+    if (m.k === 'no' || m.k === 'busy') { if (this.out?.id === from.id) { this.out = null; toast(`${tag} ${m.k === 'busy' ? 'is busy right now' : 'declined your trade request'}.`, 'bad'); } return; }
+    if (m.k === 'cancel' && this.req?.id === from.id) { this.req = null; this.card.classList.remove('open'); return; }
+    if (!this.peer || this.peer.id !== from.id) return;
+    switch (m.k) {
+      case 'offer': this.theirs = tradeClean(m.o) || emptyOffer(); this.theirInv = tradeClean(m.inv) || this.theirInv; this.reset(); break;
+      case 'ok': this.theyOK = typeof m.sig === 'string' ? m.sig : null; this.maybeCount(); break;
+      case 'unok': this.reset(); break;
+      case 'msg': { const text = String(m.text || '').slice(0, 120); if (!text) return; this.log.push({ me: false, text }); const q = Online.peers.get(from.id); if (q) q.bubble = { text, t: 0 }; break; }
+      case 'check': if (this.phase && m.sig === this.sig()) { this.theirCheck = m.ok ? 'ok' : String(m.msg || 'they could not cover their side').slice(0, 120); this.finish(); } break;
+      case 'cancel': this.close(); toast(`${tag} cancelled the trade.`, 'bad'); feed(`<span style="color:#7ee081">[Trade]</span> ${tag} cancelled the trade.`); return;
+      default: return;
+    }
+    this.render();
+  },
+  // ---- your side ----
+  sendOffer() { this.send(this.peer.id, { k: 'offer', o: this.mine, inv: ptSpare() }); },
+  changed() { this.reset(); this.sendOffer(); this.render(); },
+  addMine(s, n) {
+    if (!this.peer || this.phase) return;
+    const k = Math.min(n, Trade.avail(s) - slotGet(this.mine, s)); if (k <= 0) return;
+    slotAdd(this.mine, s, k); this.changed();
+  },
+  removeMine(s) { if (!this.peer || this.phase) return; slotAdd(this.mine, s, -slotGet(this.mine, s)); this.changed(); },
+  chat(text) {
+    text = String(text || '').trim().slice(0, 120); if (!text || !this.peer) return;
+    this.log.push({ me: true, text }); Clawd.bubble = { text, t: 0 }; this.send(this.peer.id, { k: 'msg', text }); this.render();
+  },
+  accept() {
+    if (!this.peer || this.phase) return;
+    if (this.youOK) { this.reset(); this.send(this.peer.id, { k: 'unok' }); return this.render(); }
+    if (offerEmpty(this.mine) && offerEmpty(this.theirs)) return toast('Add something to the trade first.', 'bad');
+    this.youOK = true; Sfx.click(); this.send(this.peer.id, { k: 'ok', sig: this.sig() }); this.maybeCount(); this.render();
+  },
+  maybeCount() { if (this.youOK && this.theyOK === this.sig() && !this.count && !this.phase) this.count = 3; },
+  // ---- the swap ----
+  check() {
+    const r = call('TradeCheck', this.mine, this.theirs);
+    this.phase = 'check'; this.phaseT = 0; this.myCheck = r.ok ? 'ok' : r.msg;
+    this.send(this.peer.id, { k: 'check', sig: this.sig(), ok: !!r.ok, msg: r.msg || '' });
+    this.finish(); this.render();
+  },
+  finish() {
+    if (!this.myCheck || !this.theirCheck) return;
+    const p = this.peer, give = this.mine, get = this.theirs;
+    if (this.myCheck !== 'ok' || this.theirCheck !== 'ok') {
+      const why = this.myCheck !== 'ok' ? this.myCheck : `${p.name}: ${this.theirCheck}`;
+      this.reset(); this.render(); return toast(`The trade didn't go through. ${esc(why)}`, 'bad');
+    }
+    const r = call('TradeExecute', give, get);
+    if (!r.ok) { this.reset(); this.render(); return toast(`The trade didn't go through. ${esc(r.msg)}`, 'bad'); }
+    Sfx.craft(); this.close();
+    toast(`Trade complete with <b style="color:${p.color}">${esc(p.name)}</b>!`, 'good');
+    feed(`<span style="color:#7ee081">[Trade]</span> ${meTag()}Clawd ⇄ <b style="color:${p.color}">${esc(p.name)}</b> · gave ${offerHTML(give)} · got ${offerHTML(get)}`);
+  },
+  update(dt) {
+    if (this.req) {
+      const bar = $('#ptreq .treqbar i'); if (bar) bar.style.width = Math.max(0, this.req.left / 20 * 100) + '%';
+      if ((this.req.left -= dt) <= 0 || !Online.peers.has(this.req.id)) this.answer(false);
+    }
+    if (!this.peer) return;
+    if (!Online.on || !Online.peers.has(this.peer.id)) { const n = this.peer.name; this.close(); return toast(`<b>${esc(n)}</b> left, so the trade was cancelled.`, 'bad'); }
+    if (this.count > 0) {
+      this.count -= dt; const btn = $('#ptaccept'); if (btn) btn.textContent = `Trading in ${Math.max(1, Math.ceil(this.count))}…`;
+      if (this.count <= 0) { this.count = 0; this.check(); }
+    }
+    // never wait forever on the other game's check
+    if (this.phase && (this.phaseT += dt) > 8) { this.reset(); this.send(this.peer.id, { k: 'unok' }); this.render(); toast("The other player didn't answer, so nothing was traded.", 'bad'); }
+  },
+  render() {
+    const p = this.peer, el = this.el; if (!p) return;
+    const keep = [...el.querySelectorAll('.tinv')].map(n => n.scrollTop), box = el.querySelector('#ptmsg'), typed = box ? [box.value, document.activeElement === box, box.selectionStart] : null;
+    const chips = (o, mine) => slotsOf(o).map(s => `<${mine ? `button class="tchip mine" data-act="ptunoffer" data-s="${esc(s)}" title="Click to take it back"` : 'div class="tchip"'}>${slotHTML(s, slotGet(o, s))}</${mine ? 'button' : 'div'}>`).join('') || `<div class="tnone">${mine ? 'Click things in your inventory to offer them' : 'Nothing yet'}</div>`;
+    const auraRows = (bag, left) => Object.keys(bag).map(k => 'aura:' + k).filter(s => left(s) > 0).sort((x, y) => auraOf(slotId(y)).rarity - auraOf(slotId(x)).rarity);
+    const myLeft = s => Trade.avail(s) - slotGet(this.mine, s), coinLeft = myLeft('coins');
+    const myInv = [...auraRows(D.stored, myLeft), ...Object.keys(D.potions.inv).map(id => 'pot:' + id).filter(s => myLeft(s) > 0), ...(myLeft('pearls') > 0 ? ['pearls'] : [])]
+      .map(s => `<button class="tirow" data-act="ptoffer" data-s="${esc(s)}" title="Click to offer 1 · Shift-click to offer all">${slotHTML(s, 1).replace(/ <b>×\d+<\/b>$/, '')}<em>${s === 'pearls' ? myLeft(s) : `${myLeft(s)} spare`}</em></button>`).join('');
+    const TI = this.theirInv, theirLeft = s => slotGet(TI, s) - slotGet(this.theirs, s);
+    const theirInv = !TI ? '<div class="tnone">Loading…</div>' : [...auraRows(TI.auras, theirLeft), ...Object.keys(TI.potions).map(id => 'pot:' + id).filter(s => theirLeft(s) > 0), ...(theirLeft('pearls') > 0 ? ['pearls'] : []), ...(theirLeft('coins') > 0 ? ['coins'] : [])]
+      .map(s => `<button class="tirow" data-act="ptask" data-s="${esc(s)}" title="Ask them to add it">${s === 'coins' ? `<span><span class="coinico"></span><b>${fmt(theirLeft(s))}</b> coins</span>` : slotHTML(s, 1)}<em>${s === 'coins' ? 'ask' : theirLeft(s)}</em></button>`).join('') || '<div class="tnone">They have nothing spare</div>';
+    const theyOK = this.theyOK === this.sig();
+    const st = (ok, name) => ok ? `<span class="tok">✓ ${name} accepted</span>` : `<span class="meta">${name} ${name === 'You' ? 'have' : 'has'} not accepted</span>`;
+    // a plain-words read on the deal, by the same values the AI players use
+    const mv = offerPts(this.mine), tv = offerPts(this.theirs);
+    const fair = !mv && !tv ? '' : !mv ? ['#7ee081', "You're getting this for free"] : !tv ? ['#ffc83d', "You're giving this away for free"] : tv / mv > 1.3 ? ['#7ee081', "You're getting the better deal"] : tv / mv < .77 ? ['#ff8a80', "You're giving more than you get"] : ['#9fd3ff', 'Looks like a fair trade'];
+    const btn = this.phase ? 'Trading…' : this.count > 0 ? `Trading in ${Math.ceil(this.count)}…` : this.youOK ? 'Unaccept' : 'Accept';
+    el.innerHTML = `<div class="tbox glass">
+      <div class="thead"><div><h2>Trading with <span style="color:${p.color}">${esc(p.name)}</span> <span class="npc real">PLAYER</span></h2><div class="meta">a real player online · you both have to accept the same offers</div></div><button class="btn xbtn" data-act="ptcancel" aria-label="Cancel trade">×</button></div>
+      ${fair ? `<div class="tfair" style="color:${fair[0]}">${fair[1]}</div>` : ''}
+      <div class="tcols">
+        <div class="tside"><h3 class="sec">Your offer</h3><div class="toffer ${this.youOK ? 'ok' : ''}">${chips(this.mine, true)}</div><div class="tst">${st(this.youOK, 'You')}</div>
+          <h3 class="sec">Your inventory</h3><div class="tcoins"><span class="coinico"></span><b>${fmt(coinLeft)}</b>${[10, 100, 1000].map(n => `<button class="btn sbtn" data-act="ptcoin" data-n="${n}" ${coinLeft < n ? 'disabled' : ''}>+${n >= 1000 ? '1k' : n}</button>`).join('')}<button class="btn sbtn" data-act="ptcoin" data-n="all" ${coinLeft < 1 ? 'disabled' : ''}>All</button></div>
+          <div class="tinv">${myInv || '<div class="tnone">Nothing spare to trade (locked and equipped auras stay with you)</div>'}</div></div>
+        <div class="tside"><h3 class="sec">${esc(p.name)}'s offer</h3><div class="toffer ${theyOK ? 'ok' : ''}">${chips(this.theirs, false)}</div><div class="tst">${st(theyOK, esc(p.name))}</div>
+          <h3 class="sec">${esc(p.name)}'s inventory <span class="meta">click to ask for it</span></h3><div class="tinv">${theirInv}</div></div>
+      </div>
+      <div class="tfoot"><div class="tlog">${this.log.slice(-6).map(l => `<div class="${l.me ? 'me' : ''}"><b>${l.me ? 'You' : esc(p.name)}:</b> ${esc(l.text)}</div>`).join('')}</div>
+        <div class="row"><input id="ptmsg" class="tmsg" maxlength="120" placeholder="Message ${esc(p.name)}…" autocomplete="off"><button class="btn sbtn" data-act="ptsend">Send</button></div>
+        <div class="row tbtns"><span style="flex:1"></span><button class="btn sbtn danger" data-act="ptcancel">Cancel</button><button class="btn sbtn big ${this.youOK ? '' : 'pri'}" id="ptaccept" data-act="ptaccept" ${this.phase ? 'disabled' : ''}>${btn}</button></div></div>
+    </div>`;
+    [...el.querySelectorAll('.tinv')].forEach((n, i) => n.scrollTop = keep[i] || 0);
+    if (typed) { const nb = el.querySelector('#ptmsg'); nb.value = typed[0]; if (typed[1]) { nb.focus(); nb.setSelectionRange(typed[2], typed[2]); } }
+    const lg = el.querySelector('.tlog'); lg.scrollTop = lg.scrollHeight;
+  },
+};
+document.addEventListener('keydown', e => { if (e.target.id === 'ptmsg' && e.key === 'Enter') { PTrade.chat(e.target.value); e.target.value = ''; } });
+function renderOnline() {
+  const O = Online, A = O.avail;
+  if (A === null) { O.check(); return '<div class="meta">Looking for the online server…</div>'; }
+  if (!A) return `<div class="card"><b>Online play needs the online server</b>
+    <div class="meta">This copy of the game was opened without it. In the game folder, run:</div><div class="quick"><code>python3 online_server.py</code></div>
+    <div class="meta">Then open the address it prints (like <b>http://192.168.1.20:8765/clawds-rng.html</b>) on every computer, phone or tablet on the same Wi-Fi. Nothing to install, and each device keeps its own save.</div>
+    <div class="row"><button class="btn sbtn" data-act="onlcheck">Check again</button></div></div>`;
+  const on = O.on, row = (name, col, key) => `<div class="srvp"><span style="color:${col}">${name}</span><span>${key && auraOf(key) ? auraNameHTML(auraOf(key), 12) : '—'}</span></div>`;
+  const links = (A.addresses || []).map(a => `http://${a}:${A.port}/clawds-rng.html`);
+  return `<div class="meta" style="margin-bottom:10px">Play with real people. Everyone who opens the game from this online server shows up in your world next to the AI players, with their aura, emotes and chat. Click a player to trade with them. Rolls of 1 in 1,000 or rarer are announced to everyone. Your save stays on this device.</div>
+    <div class="card"><div class="crow"><b>${on ? `Online as <span style="color:${O.prefs.color}">${esc(O.name)}</span>` : O.status === 'connecting' ? 'Connecting…' : 'Offline'}</b><span class="srvkind" style="color:${on ? '#7ee081' : 'var(--muted)'}">${on ? '● ONLINE' : 'OFFLINE'}</span></div>
+      ${on ? '' : `<div class="row"><input id="onlName" class="onl-in" maxlength="16" value="${esc(O.prefs.name)}" placeholder="Your name" autocomplete="off"></div>
+      <div class="row">${ONLINE_COLS.map(c => `<button class="onl-col ${c === O.prefs.color ? 'on' : ''}" data-act="onlcol" data-c="${c}" style="background:${c}" title="Crab colour"></button>`).join('')}</div>`}
+      ${O.err ? `<div class="meta" style="color:#ff8a80">${esc(O.err)}</div>` : ''}
+      <div class="row">${on ? '<button class="btn sbtn" data-act="onloff">Go offline</button>' : `<button class="btn sbtn pri" data-act="onlgo" ${O.status === 'connecting' ? 'disabled' : ''}>Go online</button>`}</div></div>
+    <div class="card" style="margin-top:10px"><b>Players online (${on ? O.peers.size + 1 : A.players})</b>
+      ${on ? [row(`${esc(O.name)} (you)`, O.prefs.color, D.equipped), ...[...O.peers.values()].map(q => row(esc(q.name), q.color, q.key))].join('') : `<div class="meta">${A.players ? `${A.players} playing right now. Go online to join them.` : 'Nobody is online yet. Go online and invite someone.'}</div>`}</div>
+    ${links.length ? `<div class="card" style="margin-top:10px"><b>Invite people on your Wi-Fi</b><div class="meta">They open this in their browser:</div>${links.map(l => `<div class="quick"><code>${esc(l)}</code></div>`).join('')}
+      <div class="meta">Players outside your network need the port forwarded on your router, or the server running somewhere they can reach.</div></div>` : ''}`;
+}
+
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t) { if (Trade.menuBot && !e.target.closest('#botmenu') && e.target !== cv) Trade.closeMenu(); return; }
@@ -5028,6 +5736,21 @@ document.addEventListener('click', e => {
     case 'tunpromise': Trade.promise = null; Trade.changed(); Trade.render(); Trade.think('change'); break;
     case 'srvjoin': Servers.join(Servers.list.find(v => v.id === t.dataset.id)); break;
     case 'srvrefresh': Servers.refresh(); renderPanel(); break;
+    case 'onlgo': Online.connect(); break;
+    case 'ptrade': { const q = Trade.menuBot; if (q?.online) PTrade.request(q); break; }
+    case 'pwave': { const q = Trade.menuBot; Trade.closeMenu(); if (q?.online) Online.greet(q); break; }
+    case 'ptyes': PTrade.answer(true); break;
+    case 'ptno': PTrade.answer(false); break;
+    case 'ptoffer': PTrade.addMine(s, e.shiftKey ? 1e9 : 1); break;
+    case 'ptunoffer': PTrade.removeMine(s); break;
+    case 'ptcoin': PTrade.addMine('coins', t.dataset.n === 'all' ? 1e12 : +t.dataset.n); break;
+    case 'ptask': PTrade.chat(`can you add your ${slotName(s)}?`); break;
+    case 'ptsend': { const box = $('#ptmsg'); PTrade.chat(box.value); box.value = ''; break; }
+    case 'ptaccept': PTrade.accept(); break;
+    case 'ptcancel': PTrade.cancel(); break;
+    case 'onloff': Online.disconnect(); break;
+    case 'onlcheck': Online.avail = null; renderPanel(); break;
+    case 'onlcol': Online.prefs.color = t.dataset.c; Online.savePrefs(); renderPanel(); break;
     case 'tcoin': Trade.addMine('coins', t.dataset.n === 'all' ? 1e12 : +t.dataset.n); break;
     case 'task': Trade.ask(s); break;
     case 'tquick': Trade.quick(t.dataset.q); break;
@@ -5125,15 +5848,33 @@ function drawWorld() {
 // Timeline: fade to black → build-up (warp stars, nebula, inward streaks, god rays and a 4-point
 // star that pulses with the heartbeat) → glass cracks (tier 3+) → shatter + coloured flash →
 // afterglow behind the revealed name. The Final Token has its own longer sequence.
-const CUT_DUR = [0, 3.8, 5.6, 7.6, 9.8, 13.2];
+const CUT_DUR = [0, 4, 6, 8, 10.5, 13.2];
+// per-tier moods: edge is the colour of the tell, glow tints the nebula, ray tints the god rays
+const CUT_PAL = [null,
+  { name: 'Starlight', edge: '#7fb2ff', glow: '#cfe3ff', ray: '#a9c8ff' },
+  { name: 'Nebula', edge: '#b67cff', glow: '#ff9ce0', ray: '#c9a2ff' },
+  { name: 'Solar', edge: '#ffb02e', glow: '#ff5a3d', ray: '#ffd36b' },
+  { name: 'Cosmic', edge: '#7af5ff', glow: '#ff4fd8', ray: '#b58cff', prism: true },
+  { name: 'Final', edge: '#ffffff', glow: '#ffffff', ray: '#ffffff', prism: true }];
+// on T3/T4 the tell climbs through the lower tiers before settling on the real one (never higher)
+const CUT_TELL = [[], [[0, 1]], [[0, 2]], [[0, 1], [.35, 2], [.65, 3]], [[0, 1], [.3, 2], [.55, 3], [.78, 4]], [[0, 5]]];
+const CUT_FREEZE = [0, .15, .2, .25, .3, 0];
+const CUT_SHAPES = new Set(['orb', 'diamond', 'cube', 'frame', 'star', 'claw', 'petal', 'flake', 'coin', 'moon', 'link', 'feather', 'tri', 'gem', 'bolt', 'heart', 'note', 'leaf', 'fish', 'butterfly', 'sword', 'planet', 'lantern', 'hourglass', 'mushroom', 'ghost', 'bee', 'skull', 'bat', 'card', 'die']);
+const CUT_POINTS = [4, 4, 6, 8, 12, 16];  // the star grows more points the rarer the tier
 const RAINBOW = Array.from({ length: 8 }, (_, i) => hslHex(i * 45, 95, 62));
 const smooth = q => q <= 0 ? 0 : q >= 1 ? 1 : q * q * (3 - 2 * q);
 const hueAt = deg => hslHex(Math.round((((deg % 360) + 360) % 360) / 10) * 10, 95, 65);
 const Cut = {
-  active: false, cv: $('#cut'), c: null,
-  play(aura) {
+  active: false, cv: $('#cut'), c: null, calmUntil: 0,
+  // if a cutscene ever fails mid-way it takes itself off the screen instead of leaving a frozen frame behind
+  abort() {
+    this.active = false; this.cv.style.display = 'none'; this.c?.clearRect(0, 0, this.cv.width, this.cv.height);
+    if (!this.resolved) { this.resolved = true; this.resolve?.(); }
+  },
+  play(aura, opts = {}) {
     return new Promise(resolve => {
-      const final = aura.id === 'finaltoken', tier = final ? 5 : clamp(aura.cut, 1, 4), dur = CUT_DUR[tier];
+      // the Final Token has its own story; the Tesseract, the rarest roll of all, gets the longest regular cutscene
+      const final = aura.id === 'finaltoken', best = aura.id === 'tesseract', tier = final || best ? 5 : clamp(aura.cut, 1, 4), dur = CUT_DUR[tier];
       Object.assign(this, {
         aura, tier, final, dur, S: final ? dur - 2.8 : dur - 1.15, total: dur + 1.4, resolve,
         shards: [], sparks: [], inward: [], rings: [], shocks: [], cracks: null, shattered: false, resolved: false,
@@ -5145,9 +5886,20 @@ const Cut = {
       // the aura itself, shown on Clawd once the star shatters
       this.fx = new AuraFX(aura); for (let i = 0; i < 60; i++) this.fx.update(1 / 60);
       this.confetti = []; this.sc = this.sc || document.createElement('canvas');
-      this.t0 = performance.now(); this.active = true; this.cv.style.display = 'block';
-      if (final) Sfx.finale(this.S); else Sfx.riser(this.S - .45, tier);
-      if (this.glitchy) Sfx.glitch(this.S);
+      const shapes = [...new Set(aura.vfx.map(L => L.shape).filter(x => CUT_SHAPES.has(x)))];
+      Object.assign(this, { shapes: shapes.length ? shapes : ['star', 'diamond'], rise: [], riseAcc: 0, pts: aura.id === 'tesseract' ? 24 : CUT_POINTS[tier], orbN: final ? 0 : best ? 4 : tier >= 4 ? 3 : tier >= 3 ? 2 : 0, skipped: false });
+      // tempo, camera, tell and impact state
+      const sys = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      Object.assign(this, {
+        beatPh: 0, beatEnv: 0, cam: { punch: 0, trauma: 0 }, dolly: 0, chroma: 0, edgeFlash: 0, tell: 0, lastRot: 0, lastR: 0,
+        rf: !!D.settings.reduceFlash, rm: !!D.settings.reduceMotion || sys, brk: !!opts.breakthrough, glass: null, pointShards: [], freezeLen: best ? .35 : CUT_FREEZE[tier], tellSteps: best ? [[0, 1], [.22, 2], [.42, 3], [.62, 4], [.8, 5]] : CUT_TELL[tier],
+      });
+      // short mode starts a moment before the peak
+      const start = D.settings.cutShort && !final ? Math.max(0, this.S - 1.3) : 0;
+      this.t0 = performance.now() - start * 1000; this.lastT = start; this.active = true; this.cv.style.display = 'block';
+      if (final) Sfx.finale(this.S - start);
+      else { const drop = this.S - this.freezeLen - .05; Sfx.drone(drop - start, tier); Sfx.suck(.35, Math.max(0, drop - .35 - start)); }
+      if (this.glitchy) Sfx.glitch(this.S - start);
     });
   },
   frame() {
@@ -5155,37 +5907,150 @@ const Cut = {
     // timeline runs on wall-clock time so slow frames can't stretch the cutscene
     const t = (performance.now() - this.t0) / 1000, dt = clamp(t - this.lastT, 0, .05);
     this.lastT = t; this.t = t;
-    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, W, H);
+    c.setTransform(DPR, 0, 0, DPR, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    // the glass shatter cuts up the last frame of the build-up, so grab it before clearing
+    if (!this.shattered && t >= S && (tier >= 3 || this.brk) && !LOW) this.grabGlass();
+    c.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H * .38, maxR = Math.min(W, H) * (.18 + .055 * Math.min(tier, 4)), main = A.colors[1] || A.colors[0];
     const black = t < .45 ? t / .45 : t < S + .2 ? 1 : Math.max(0, 1 - (t - S - .2) / (this.dur - S - .2));
     this.opaque = black >= 1 && t < S;  // world is fully covered, so the main loop can skip drawing it
-    c.fillStyle = `rgba(0,0,0,${black})`; c.fillRect(0, 0, W, H);
-    const p = clamp((t - .45) / (S - .45), 0, 1);
+    // the dark closes in from the edges like an iris, then fills the screen
+    if (black < 1 && t < S) { const g = c.createRadialGradient(W / 2, H / 2, Math.max(W, H) * .75 * (1 - black), W / 2, H / 2, Math.max(W, H) * .8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${Math.min(1, black * 1.6)})`); c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = `rgba(0,0,0,${black * .7})`; c.fillRect(0, 0, W, H); }
+    else { c.fillStyle = `rgba(0,0,0,${black})`; c.fillRect(0, 0, W, H); }
+    // a freeze-frame right before the impact: everything holds still under a pale veil
+    const fl = this.freezeLen, freeze = !this.final && t >= S - fl && t < S, tv = freeze ? S - fl : t, dtv = freeze ? 0 : dt;
+    const p = clamp((tv - .45) / (S - .45), 0, 1);
+    this.tempo(tv, dtv, p);
+    this.tellUpdate(p);
+    // ---- camera: push-in, beat punches, a dolly-zoom at the peak (T3+), trauma shake and roll (T4) ----
+    const cam = this.cam, after = t >= S ? 1 - smooth((t - S) / .45) : 1;
+    cam.punch *= Math.exp(-dt * 9); cam.trauma = Math.max(0, cam.trauma - dt * 1.1);
+    this.dolly = tier >= 3 && !this.final && !this.rm ? smooth((p - .82) / .18) * .22 : 0;
+    const zoom = 1 + ((this.rm ? .05 : .15) * p * p + this.dolly) * after + (this.rm ? 0 : cam.punch);
+    const tr = this.rm ? 0 : cam.trauma * cam.trauma, sMax = 6 + 4 * Math.min(tier, 4);
+    const nx = Math.sin(t * 37.1) * .6 + Math.sin(t * 23.3 + 1.7) * .4, ny = Math.sin(t * 31.7 + 3.1) * .6 + Math.sin(t * 19.9 + .4) * .4;
+    const roll = tier >= 4 && !this.rm ? .026 * tr * Math.sin(t * 17.3 + 2.2) : 0, zc = H * .55;
+    c.save(); c.translate(cx + nx * sMax * tr, zc + ny * sMax * tr); c.rotate(roll); c.scale(zoom, zoom); c.translate(-cx, -zc);
+    if (t >= .3 && !this.shattered) this.silhouette(c, t, p, main);
     if (t >= .3 && t < S) {
-      const sh = (tier >= 2 ? 5 * Math.min(tier, 4) : 3) * p * p * p, zoom = 1 + .12 * p * p;
-      // shake, plus a slow push-in towards the star
-      c.save(); c.translate(rand(-sh, sh), rand(-sh, sh)); c.translate(cx, cy); c.scale(zoom, zoom); c.translate(-cx, -cy); c.globalCompositeOperation = 'lighter';
-      this.nebula(c, t, p, cx, cy);
-      this.warpStars(c, dt, p, cx, cy);
-      if (this.final) this.finalBuild(c, t, dt, cx, cy, maxR); else { this.star(c, t, dt, p, cx, cy, maxR, main); this.decodeRing(c, t, p, cx, cy, maxR); }
+      c.save(); c.globalCompositeOperation = 'lighter';
+      this.nebula(c, tv, p, cx, cy);
+      this.warpStars(c, dtv * (1 + this.dolly * 12), p, cx, cy);
+      if (this.final) this.finalBuild(c, t, dt, cx, cy, maxR); else { this.star(c, tv, dtv, p, cx, cy, maxR, main); this.decodeRing(c, tv, p, cx, cy, maxR); }
       this.drawCracks(c, t);
+      if (!this.final) { this.rising(c, tv, dtv, p, cx, cy); this.orbs(c, tv, p, cx, cy); }
       c.restore();
-      this.heartbeat(c, t, p);
-      this.tierLabel(c, p, cx, cy, maxR);
-      this.counter(c, t, p, cx, cy, maxR);
     }
     if (!this.shattered && t >= S) this.shatter(cx, cy, maxR);
-    if (this.shattered) { this.aftermath(c, t, dt, cx, cy, main); this.showcase(c, t, dt); this.drawConfetti(c, dt); }
+    if (this.shattered) { this.aftermath(c, t, dt, cx, cy, main); this.drawConfetti(c, dt); }
+    c.restore();
+    // ---- screen space: glass, showcase, veil, chromatic split, tell, labels, flashes, stamp, hint, bars ----
+    if (this.shattered) { this.drawGlass(c, t, dt); this.showcase(c, t, dt); }
+    if (freeze) { c.fillStyle = 'rgba(235,240,255,.13)'; c.fillRect(0, 0, W, H); }
+    this.chroma = Math.max(0, this.chroma - dt * 2.2); if (this.chroma > .03) this.chromaPass(c, this.chroma * (this.rf ? .4 : 1));
+    if (t >= .3 && (t < S || this.edgeFlash > 0)) this.heartbeat(c, tv, p);
+    if (t >= .3 && t < S) { this.tierLabel(c, p, cx, cy, maxR); this.counter(c, t, p, cx, cy, maxR); }
+    if (this.shattered) this.impactFlash(c, t, cx, cy, main);
     if (this.glitchy) this.glitchOverlay(c, t);
-    const bars =smooth(t / .6) * (1 - smooth((t - this.dur + .5) / .5));
+    if (this.brk && this.shattered) this.stamp(c, t);
+    if (t > .8 && t < S - .3) { c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = .45 * Math.min(1, (t - .8) * 2); c.fillStyle = '#ffffff'; c.font = '600 12px Inter, system-ui, sans-serif'; c.textAlign = 'right'; c.fillText('click or press Space to skip', W - 18, H - H * .085 - 10); c.restore(); }
+    // letterbox bars, snapping tighter during the freeze
+    const bars = smooth(t / .6) * (1 - smooth((t - this.dur + .5) / .5)) * (freeze ? 1.35 : 1);
     if (bars > 0) { const bh = H * .085 * bars; c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, W, bh); c.fillRect(0, H - bh, W, bh); }
     if (!this.resolved && t >= S + .28) { this.resolved = true; this.resolve(); }
-    if (t >= this.total) { this.active = false; this.cv.style.display = 'none'; c.clearRect(0, 0, W, H); }
+    if (t >= this.total) { this.active = false; this.cv.style.display = 'none'; c.clearRect(0, 0, W, H); this.calmUntil = performance.now() + 1500; }
+  },
+  // one tempo drives the build: 70 → 160 BPM, and every beat punches the camera, swells the star and kicks the bass
+  tempo(t, dt, p) {
+    this.beatEnv *= Math.exp(-dt * 9);
+    if (t < .45 || t >= this.S - this.freezeLen - .05) return;
+    this.beatPh += dt * (70 + 90 * Math.pow(p, 1.5)) / 60;
+    if (this.beatPh < 1) return;
+    this.beatPh -= 1; this.beatEnv = 1;
+    this.cam.punch -= .045 * (.4 + p);
+    this.cam.trauma = Math.min(1, this.cam.trauma + (.05 + .13 * p) * (.6 + .15 * Math.min(this.tier, 4)));
+    if (this.tier >= 2 && p > .6) this.chroma = Math.max(this.chroma, .35 * p);
+    if (!this.final) Sfx.kick(p);
+  },
+  // the edge colour hints at the tier, and on T3/T4 it climbs through the lower tiers with a stinger each time
+  tellUpdate(p) {
+    const steps = this.tellSteps || CUT_TELL[this.tier]; let k = 0;
+    for (let i = 0; i < steps.length; i++) if (p >= steps[i][0]) k = i;
+    const tier = steps[k][1];
+    if (tier !== this.tell) { if (this.tell) { Sfx.tellUp(tier); this.edgeFlash = 1; this.cam.trauma = Math.min(1, this.cam.trauma + .25); } this.tell = tier; }
+  },
+  // red and cyan copies of the frame slide apart and snap back
+  chromaPass(c, amt) {
+    if (LOW) return;
+    const w = this.cv.width, h = this.cv.height, off = amt * 9 * DPR;
+    this.cr = this.cr || [document.createElement('canvas'), document.createElement('canvas')];
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+    this.cr.forEach((b, i) => {
+      if (b.width !== w || b.height !== h) { b.width = w; b.height = h; }
+      const o = b.getContext('2d'); o.globalCompositeOperation = 'copy'; o.drawImage(this.cv, 0, 0);
+      o.globalCompositeOperation = 'multiply'; o.fillStyle = i ? '#00ffff' : '#ff0000'; o.fillRect(0, 0, w, h);
+      o.globalCompositeOperation = 'destination-in'; o.drawImage(this.cv, 0, 0);
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = .5 * Math.min(1, amt); c.drawImage(b, i ? off : -off, i ? -off * .3 : off * .3);
+    });
+    c.restore();
+  },
+  // the impact flash: a 1–2 frame colour inversion on T4 and the finale, then white (T3+) or the tier colour, fading into the aura
+  impactFlash(c, t, cx, cy, main) {
+    const q = t - this.S, tc = this.aura.tier.color;
+    if ((this.tier >= 4) && !this.rf && q < .05) { c.save(); c.globalCompositeOperation = 'difference'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, W, H); c.restore(); return; }
+    const f = Math.max(0, 1 - q / (this.final ? 1.1 : .6)) * (this.rf ? .35 : 1);
+    if (f <= 0) return;
+    const g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H)), core = this.tier >= 3 ? '#ffffff' : tc;
+    g.addColorStop(0, rgba(core, f)); g.addColorStop(.5, rgba(this.tier >= 3 ? '#ffffff' : tc, f * .8)); g.addColorStop(1, rgba(this.tier >= 3 ? main : tc, f * .85));
+    c.save(); c.globalCompositeOperation = 'source-over'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
+  },
+  // BREAKTHROUGH: the aura showed up outside its home weather, so it gets the glass and a stamp
+  stamp(c, t) {
+    const q = t - this.S; if (q < .1 || q > 1.6) return;
+    const sc = 1 + 1.4 * Math.exp(-(q - .1) * 14), a = Math.min(1, (1.6 - q) * 3), size = Math.max(22, Math.min(W, H) * .06);
+    c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.translate(W / 2, H * .17); c.rotate(-.06); c.scale(sc, sc);
+    c.font = `900 italic ${size | 0}px Inter, system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    if ('letterSpacing' in c) c.letterSpacing = `${(size * .12).toFixed(1)}px`;
+    c.lineWidth = size * .14; c.strokeStyle = this.aura.tier.color; c.strokeText('BREAKTHROUGH', 0, 0); c.fillStyle = '#ffffff'; c.fillText('BREAKTHROUGH', 0, 0);
+    c.restore();
+  },
+  // a snapshot of the frozen peak, cut into triangles that fly apart in fake 3D
+  grabGlass() {
+    const w = this.cv.width, h = this.cv.height, img = this.gl || (this.gl = document.createElement('canvas'));
+    if (img.width !== w || img.height !== h) { img.width = w; img.height = h; }
+    img.getContext('2d').drawImage(this.cv, 0, 0);
+    const cols = 8, rows = 6, cx = W / 2, cy = H * .38, P = [];
+    for (let j = 0; j <= rows; j++) { P.push([]); for (let i = 0; i <= cols; i++) { const edge = i === 0 || j === 0 || i === cols || j === rows; P[j].push([W * i / cols + (edge ? 0 : rand(-.3, .3) * W / cols), H * j / rows + (edge ? 0 : rand(-.3, .3) * H / rows)]); } }
+    const shards = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const a = P[j][i], b = P[j][i + 1], d = P[j + 1][i], e = P[j + 1][i + 1];
+      for (const tri of Math.random() < .5 ? [[a, b, e], [a, e, d]] : [[a, b, d], [b, e, d]]) {
+        const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3, my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3, dx = mx - cx, dy = my - cy, m = Math.hypot(dx, dy) || 1, sp = rand(250, 700) * (1.4 - m / Math.max(W, H));
+        const xs = tri.map(q => q[0]), ys = tri.map(q => q[1]);
+        shards.push({ tri: tri.map(([x, y]) => [x - mx, y - my]), mx, my, x: mx, y: my, vx: dx / m * sp, vy: dy / m * sp - 80, rot: 0, vr: rand(-4, 4), tilt: 0, vt: rand(-6, 6),
+          bx: Math.min(...xs), by: Math.min(...ys), bw: Math.max(...xs) - Math.min(...xs), bh: Math.max(...ys) - Math.min(...ys) });
+      }
+    }
+    this.glass = { img, shards, age: 0 };
+  },
+  drawGlass(c, t, dt) {
+    const G = this.glass; if (!G) return;
+    G.age += dt; if (G.age > 1.5) { this.glass = null; return; }
+    c.save(); c.globalCompositeOperation = 'source-over';
+    for (const s of G.shards) {
+      s.vy += 520 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; s.tilt += s.vt * dt;
+      c.globalAlpha = Math.max(0, 1 - G.age / 1.5);
+      c.save(); c.translate(s.x, s.y); c.rotate(s.rot); c.scale(Math.cos(s.tilt), 1);
+      c.beginPath(); c.moveTo(...s.tri[0]); c.lineTo(...s.tri[1]); c.lineTo(...s.tri[2]); c.closePath(); c.save(); c.clip();
+      c.drawImage(G.img, s.bx * DPR, s.by * DPR, Math.max(1, s.bw * DPR), Math.max(1, s.bh * DPR), s.bx - s.mx, s.by - s.my, s.bw, s.bh);
+      c.restore(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1.2; c.stroke(); c.restore();
+    }
+    c.restore();
   },
   nebula(c, t, p, cx, cy) {
     const A = this.aura, R = Math.max(W, H) * .55, a = (.16 + .03 * Math.min(this.tier, 4)) * p;
     for (let i = 0; i < 2; i++) {
-      const col = this.final ? hueAt(t * 40 + i * 180) : (A.colors[i + 1] || A.colors[0]);
+      const col = this.final ? hueAt(t * 40 + i * 180) : i ? mixHex(A.colors[2] || A.colors[0], CUT_PAL[this.tell || 1].glow, .4) : (A.colors[1] || A.colors[0]);
       const x = cx + Math.cos(t * .35 + i * Math.PI) * W * .22, y = cy + Math.sin(t * .3 + i * Math.PI) * H * .12;
       const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(col, 0));
       c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -5246,27 +6111,28 @@ const Cut = {
     const fv = c.createLinearGradient(0, cy - R * 3, 0, cy + R * 3); fv.addColorStop(0, rgba(col, 0)); fv.addColorStop(.5, rgba('#ffffff', .6 * p)); fv.addColorStop(1, rgba(col, 0));
     c.fillStyle = fv; c.fillRect(cx - 1 - p, cy - R * 3, 2 + p * 2, R * 6);
   },
-  coreStar(c, cx, cy, R, rot, col, col2) {
-    starPath(c, cx, cy, R * 1.8, R * .3, rot); c.fillStyle = rgba(col, .16); c.fill();
-    starPath(c, cx, cy, R * 1.32, R * .22, rot); c.fillStyle = rgba(col, .32); c.fill();
-    if (col2) { starPath(c, cx, cy, R * .72, R * .12, -rot * 1.3 + Math.PI / 4); c.fillStyle = rgba(col2, .6); c.fill(); }
+  coreStar(c, cx, cy, R, rot, col, col2, n = 4) {
+    starPath(c, cx, cy, R * 1.8, R * .3, rot, n); c.fillStyle = rgba(col, .16); c.fill();
+    starPath(c, cx, cy, R * 1.32, R * .22, rot, n); c.fillStyle = rgba(col, .32); c.fill();
+    if (col2) { starPath(c, cx, cy, R * .72, R * .12, -rot * 1.3 + Math.PI / n, n); c.fillStyle = rgba(col2, .6); c.fill(); }
     const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, '#ffffff'); g.addColorStop(.35, '#ffffff'); g.addColorStop(1, col);
-    starPath(c, cx, cy, R, R * .16, rot); c.fillStyle = g; c.fill();
+    starPath(c, cx, cy, R, R * .16, rot, n); c.fillStyle = g; c.fill();
     const core = c.createRadialGradient(cx, cy, 0, cx, cy, R * .55); core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = core; c.beginPath(); c.arc(cx, cy, R * .55, 0, TAU); c.fill();
   },
   star(c, t, dt, p, cx, cy, maxR, main) {
     const A = this.aura, tier = this.tier, S = this.S;
-    // the riser's heartbeat thumps land every `bi` seconds; the star swells on each one
-    const beats = Math.max(3, Math.floor((S - .45) / .5)), bi = (S - .45) / beats, beat = Math.exp(-(t % bi) * 9);
+    // the star swells on every tempo beat and holds its size while the dolly-zoom stretches the world behind it
+    const beat = this.beatEnv;
     const col = tier >= 3 ? A.colors[Math.floor(t * 5) % A.colors.length] : mixHex('#ffffff', main, Math.min(1, p * 1.25));
-    const R = maxR * (.05 + .95 * Math.pow(p, 1.6)) * (1 + .14 * beat * p), rot = p * p * Math.PI * (1.1 + tier * .7);
-    this.godRays(c, t, p, cx, cy, maxR * 3.2, col, 10 + tier * 4, false);
+    const R = maxR * (.05 + .95 * Math.pow(p, 1.6)) * (1 + .14 * beat * p) / (1 + this.dolly), rot = p * p * Math.PI * (1.1 + tier * .7);
+    this.lastRot = rot; this.lastR = R;
+    this.godRays(c, t, p, cx, cy, maxR * 3.2, mixHex(col, CUT_PAL[this.tell || 1].ray, .35), 10 + tier * 4, !!CUT_PAL[this.tell || 1].prism);
     this.streaks(c, dt, p, cx, cy, maxR, A.colors);
     this.ringsUpdate(c, dt, cx, cy, maxR, col);
     this.flares(c, p, cx, cy, R, col);
     if (tier >= 2) for (const [dx, k] of [[-3, 2], [3, 3]]) { starPath(c, cx + dx * (1 + p * 2), cy, R * 1.02, R * .16, rot); c.fillStyle = rgba(A.colors[k] || col, .35); c.fill(); }
-    this.coreStar(c, cx, cy, R, rot, col, tier >= 2 ? (A.colors[2] || col) : null);
+    this.coreStar(c, cx, cy, R, rot, col, tier >= 2 ? (A.colors[2] || col) : null, this.pts);
     const n = 4 + tier * 2; c.fillStyle = '#ffffff'; c.globalAlpha = p;
     for (let i = 0; i < n; i++) { const a = -rot * 1.4 + i * TAU / n, rr = R * (1.55 + .15 * Math.sin(t * 3 + i)); starPath(c, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 3 + 5 * p, 1, a); c.fill(); }
     c.globalAlpha = 1;
@@ -5356,10 +6222,10 @@ const Cut = {
   },
   // the edges of the screen throb in the tier's colour on every heartbeat of the riser
   heartbeat(c, t, p) {
-    if (t < .45) return;
-    const beats = Math.max(3, Math.floor((this.S - .45) / .5)), bi = (this.S - .45) / beats, beat = Math.exp(-(t % bi) * 7);
-    const col = this.final ? hueAt(t * 90) : this.aura.tier.color, g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
-    g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, .4 * beat * p));
+    const pal = CUT_PAL[this.tell || 1], beat = this.beatEnv;
+    this.edgeFlash = Math.max(0, this.edgeFlash - 1 / 30 * 2.5);
+    const col = pal.prism ? hueAt(t * 90) : pal.edge, g = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+    g.addColorStop(0, rgba(col, 0)); g.addColorStop(1, rgba(col, Math.min(1, .22 * smooth((t - .3) / .6) + .4 * beat * p + (this.rf ? .25 : .55) * this.edgeFlash)));
     c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.fillRect(0, 0, W, H); c.restore();
   },
   // "1 in …" climbs with the build-up and freezes on the real odds at the shatter
@@ -5374,21 +6240,67 @@ const Cut = {
     c.strokeText(txt, cx, y); c.fillStyle = mixHex('#ffffff', A.tier.color, p); c.fillText(txt, cx, y);
     c.restore();
   },
+  // where Clawd stands in the cutscene: the dark silhouette during the build-up and the lit showcase after it
+  stage() { return { k: Math.min(W, H) / 430, gx: W / 2, gy: H * .84 }; },
+  // Clawd waits in the dark at the bottom of the screen, rim-lit by the aura, eyes slowly taking its colour
+  silhouette(c, t, p, main) {
+    const { k, gx, gy } = this.stage(), a = smooth((t - .3) / .5), C = { ...Clawd, moving: false, hover: 0, emote: null, lift: .15 + .6 * p, open: .15, blinkT: 0, vx: 0 };
+    const G = clawdGeo(gx, gy, k, C), R = 90 * k * (1 + p);
+    c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
+    const g = c.createRadialGradient(gx, G.cy, 0, gx, G.cy, R); g.addColorStop(0, rgba(main, .35 * (.3 + p))); g.addColorStop(1, rgba(main, 0));
+    c.fillStyle = g; c.fillRect(gx - R, G.cy - R, R * 2, R * 2);
+    c.globalCompositeOperation = 'source-over'; drawClawd(c, G, { ...SILHOUETTE, eye: mixHex('#2a3042', main, p) });
+    c.restore();
+  },
+  // the aura's own particles (its hearts, fish, swords, gems…) lift off Clawd and stream up into the star
+  rising(c, t, dt, p, cx, cy) {
+    const { k, gx, gy } = this.stage(), A = this.aura, top = gy - 60 * k;
+    this.riseAcc += dt * (6 + p * 40 + this.tier * 6) * (LOW ? .5 : 1);
+    while (this.riseAcc >= 1) { this.riseAcc--; this.rise.push({ x: gx + rand(-30, 30) * k, y: top + rand(-10, 20) * k, bend: rand(-1, 1) * Math.min(W, H) * .25, q: 0, dur: rand(.7, 1.2) - p * .3, shape: pick(this.shapes), col: pick(A.colors), s: rand(5, 9) * k * (.8 + this.tier * .1), rot: rand(0, TAU) }); }
+    for (const r of this.rise) r.q += dt / r.dur;
+    this.rise = this.rise.filter(r => r.q < 1);
+    for (const r of this.rise) {
+      // a curved path from Clawd to the star, speeding up as it goes
+      const e = r.q * r.q, mx = (r.x + cx) / 2 + r.bend, my = (r.y + cy) / 2, x = (1 - e) * (1 - e) * r.x + 2 * (1 - e) * e * mx + e * e * cx, y = (1 - e) * (1 - e) * r.y + 2 * (1 - e) * e * my + e * e * cy;
+      c.globalAlpha = Math.min(1, r.q * 5) * (1 - e * .6); c.fillStyle = r.col; c.strokeStyle = r.col;
+      drawShape(c, r.shape, x, y, r.s * (1 - e * .6), t * 3 + r.rot, r.col);
+    }
+    c.globalAlpha = 1;
+  },
+  // on rare tiers, glowing orbs circle Clawd, then spiral up together and merge into the star
+  orbs(c, t, p, cx, cy) {
+    if (!this.orbN) return;
+    const { k, gx, gy } = this.stage(), A = this.aura, e = Math.pow(smooth(p), 1.6), ox = lerp(gx, cx, e), oy = lerp(gy - 40 * k, cy, e), R = 120 * k * (1 - e) + 4;
+    for (let i = 0; i < this.orbN; i++) {
+      const col = A.colors[(i + 1) % A.colors.length];
+      for (let j = 5; j >= 0; j--) {
+        const a = (t - j * .035) * (1.6 + 5 * p) + i * TAU / this.orbN, z = Math.sin(a);
+        c.globalAlpha = (1 - j / 6) * (j ? .35 : 1); drawShape(c, 'orb', ox + Math.cos(a) * R, oy + z * R * .32, (j ? 7 : 13 + 8 * p) * k * (1 + .2 * z), 0, col);
+      }
+    }
+    c.globalAlpha = 1;
+  },
+  // skipping jumps to just before the reveal, so you still see the shatter and the name
+  skip() {
+    if (!this.active || this.shattered) return;
+    const t = (performance.now() - this.t0) / 1000, to = this.S - .25;
+    if (t >= to) return;
+    this.t0 = performance.now() - to * 1000; this.lastT = to; this.rise = []; this.inward = []; this.skipped = true; this.cam.trauma = 0; this.cam.punch = 0;
+  },
   // after the shatter: Clawd pops up at the bottom of the screen wearing the new aura
   showcase(c, t, dt) {
-    const q = t - this.S; if (q < .12) return;
-    const a = smooth((q - .12) / .35) * (1 - smooth((t - this.dur) / (this.total - this.dur)));
+    const q = t - this.S; if (q < .02) return;
+    const a = smooth((q - .02) / .2) * (1 - smooth((t - this.dur) / (this.total - this.dur)));
     if (a <= .01) return;
     this.fx.update(dt);
     const sc = this.sc; if (sc.width !== Math.round(W * DPR) || sc.height !== Math.round(H * DPR)) { sc.width = Math.round(W * DPR); sc.height = Math.round(H * DPR); }
     const o = sc.getContext('2d'); o.setTransform(DPR, 0, 0, DPR, 0, 0); o.clearRect(0, 0, W, H);
-    const k = Math.min(W, H) / 430, gx = W / 2, gy = H * .84, pop = 1 + .3 * Math.exp(-(q - .12) * 7);
+    const { k, gx, gy } = this.stage(), pop = 1 + .3 * Math.exp(-(q - .12) * 7);
     o.translate(gx, gy); o.scale(pop, pop); o.translate(-gx, -gy);
     const C = { ...Clawd, moving: false, hover: 0, emote: null, lift: .95 + .1 * Math.sin(t * 9), open: .35 + .3 * Math.max(0, Math.sin(t * 7)), blinkT: 0, vx: 0 };
     const G = clawdGeo(gx, gy, k, C), P = { cx: G.cx, cy: G.cy, gy, k, low: LOW };
     this.fx.draw(o, 'back', P); o.globalCompositeOperation = 'source-over'; drawClawd(o, G); this.fx.draw(o, 'front', P);
     c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sc, 0, 0); c.restore();
-    c.setTransform(DPR, 0, 0, DPR, 0, 0);
   },
   drawConfetti(c, dt) {
     for (const q of this.confetti) { q.age += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.rot += q.vr * dt; q.vx += Math.sin(q.age * 4 + q.rot) * 40 * dt; }
@@ -5435,7 +6347,10 @@ const Cut = {
   shatter(cx, cy, maxR) {
     this.shattered = true;
     const A = this.aura, tier = this.tier, cols = this.final ? RAINBOW.concat('#ffffff') : [...A.colors, '#ffffff'];
-    Sfx.shatter(Math.min(tier, 4)); if (tier >= 4) Sfx.choir(this.final);
+    Sfx.shatter(Math.min(tier, 4)); Sfx.boom(Math.min(tier, 4)); if (tier >= 4) Sfx.choir(this.final);
+    this.cam.trauma = 1; this.cam.punch = .1; this.chroma = 1;
+    // T1–T2 (and anything without the glass): the star breaks apart along its points
+    if (!this.glass) for (let i = 0; i < this.pts * 2; i++) { const a = this.lastRot + i * Math.PI / this.pts - Math.PI / 2; this.pointShards.push({ a, d: this.lastR * .2, v: rand(700, 1200), len: this.lastR * (i % 2 ? .5 : .95), w: this.lastR * .12, spin: rand(-3, 3), age: 0 }); }
     for (let i = 0, n = 70 + Math.min(tier, 4) * 55 + (this.final ? 200 : 0); i < n; i++) {
       const a = rand(0, TAU), sp = rand(250, 1300) * (.7 + Math.min(tier, 4) * .2);
       this.shards.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: rand(0, TAU), vr: rand(-9, 9), s: rand(8, 30) * (1 + tier * .15), col: pick(cols), age: 0, life: rand(.8, 1.7) });
@@ -5447,6 +6362,7 @@ const Cut = {
     this.shocks = [{ r: maxR * .4, a: 1, col: A.colors[1] || A.colors[0], v: 1.4 }, { r: maxR * .2, a: .8, col: A.colors[2] || '#ffffff', v: .9 }];
     if (tier >= 2 && !LOW) for (let i = 0; i < 60 + Math.min(tier, 4) * 30 + (this.final ? 120 : 0); i++) this.confetti.push({ x: rand(0, W), y: rand(-H * .5, -10), vx: rand(-70, 70), vy: rand(110, 280), rot: rand(0, TAU), vr: rand(-9, 9), w: rand(7, 13), h: rand(3, 7), col: pick(cols), age: 0, life: rand(2.4, 3.6) });
     if (this.final) this.shocks.push({ r: 0, a: 1, col: '#ffffff', v: .6 });
+    if (tier >= 4) for (const d of [.18, .36]) this.shocks.push({ r: maxR * .2, a: .9, col: CUT_PAL[4].edge, v: 1.1, delay: d });
   },
   aftermath(c, t, dt, cx, cy, main) {
     const S = this.S, ag = smooth((t - S) / .3) * (1 - smooth((t - this.dur) / (this.total - this.dur))), ny = H * .35;
@@ -5472,18 +6388,35 @@ const Cut = {
     this.sparks = this.sparks.filter(s => s.age < s.life);
     for (const s of this.sparks) { c.globalAlpha = (1 - s.age / s.life) * (.6 + .4 * Math.sin(s.age * 20 + s.x)); c.fillStyle = s.col; c.fillRect(s.x - s.s / 2, s.y - s.s / 2, s.s, s.s); }
     c.globalAlpha = 1;
+    const { k, gx, gy } = this.stage(), bq = (t - S) / .7;
+    if (bq < 1 && !this.final) {
+      const w = (26 + 14 * Math.min(this.tier, 4)) * k * (1 - bq * .5), g = c.createLinearGradient(gx - w, 0, gx + w, 0);
+      g.addColorStop(0, rgba(main, 0)); g.addColorStop(.5, rgba('#ffffff', .9 * (1 - bq))); g.addColorStop(1, rgba(main, 0));
+      c.fillStyle = g; c.fillRect(gx - w, cy, w * 2, gy - cy);
+      // light pouring down the pillar
+      c.fillStyle = '#ffffff';
+      for (let i = 0; i < 14; i++) { const u = ((t * (1.4 + hash01(i) * 1.2) + hash01(i * 7)) % 1); c.globalAlpha = (1 - bq) * .8 * Math.sin(u * Math.PI); c.fillRect(gx + (hash01(i * 3) - .5) * w * 1.2, lerp(cy, gy, u), 2, 9 * k); }
+      c.globalAlpha = 1;
+      for (const [r, a] of [[easeOut(bq) * 260 * k, 1 - bq], [easeOut(bq) * 170 * k, (1 - bq) * .7]]) { c.globalAlpha = a; c.strokeStyle = main; c.lineWidth = 4 * k * a + 1; c.beginPath(); c.ellipse(gx, gy, r, r * .28, 0, 0, TAU); c.stroke(); }
+      c.globalAlpha = 1;
+    }
     for (const sk of this.shocks) {
+      if (sk.delay && t - S < sk.delay) continue;
       sk.r += dt * Math.max(W, H) * sk.v; sk.a -= dt * 1.3;
-      if (sk.a > 0) { c.strokeStyle = rgba(sk.col, sk.a); c.lineWidth = 12 * sk.a + 2; c.beginPath(); c.arc(cx, cy, sk.r, 0, TAU); c.stroke(); }
+      if (sk.a > 0) {
+        c.strokeStyle = rgba(sk.col, sk.a * .25); c.lineWidth = 30 * sk.a + 6; c.beginPath(); c.arc(cx, cy, Math.max(1, sk.r - 18), 0, TAU); c.stroke();
+        c.strokeStyle = rgba(sk.col, sk.a); c.lineWidth = 12 * sk.a + 2; c.beginPath(); c.arc(cx, cy, sk.r, 0, TAU); c.stroke();
+        c.strokeStyle = rgba('#ffffff', sk.a * .8); c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, sk.r + 4, 0, TAU); c.stroke();
+      }
     }
-    // flash: a white core fading out into the aura's colour
+    // the star breaking apart along its points
+    for (const q of this.pointShards) {
+      q.age += dt; q.d += q.v * dt; q.v *= Math.exp(-dt * 2.5); if (q.age > .9) continue;
+      const a = q.a + q.spin * q.age * .2, x = cx + Math.cos(a) * q.d, y = cy + Math.sin(a) * q.d, nx = Math.cos(a), ny = Math.sin(a);
+      c.globalAlpha = 1 - q.age / .9; c.fillStyle = main; c.beginPath(); c.moveTo(x + nx * q.len, y + ny * q.len); c.lineTo(x - ny * q.w, y + nx * q.w); c.lineTo(x + ny * q.w, y - nx * q.w); c.closePath(); c.fill();
+    }
+    c.globalAlpha = 1;
     c.globalCompositeOperation = 'source-over';
-    const f = Math.max(0, 1 - (t - S) / (this.final ? 1.1 : .6));
-    if (f > 0) {
-      const g = c.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H));
-      g.addColorStop(0, `rgba(255,255,255,${f})`); g.addColorStop(.5, rgba('#ffffff', f * .9)); g.addColorStop(1, rgba(main, f * .85));
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
-    }
   },
 };
 Cut.c = Cut.cv.getContext('2d');
@@ -5495,10 +6428,13 @@ let RS = 1, lastFx = D.settings.fx;
 const perf = { t: 0, sum: 0, n: 0 };
 function adaptQuality(dtMs) {
   if (document.hidden || dtMs > 250) return;  // tab switches and one-off hitches don't count
+  // cutscenes are short bursts of heavy drawing: judging the game by them used to leave the world blurry and jagged afterwards
+  if (Cut.active || performance.now() < Cut.calmUntil) { perf.t = perf.sum = perf.n = 0; return; }
   perf.t += dtMs; perf.sum += dtMs; perf.n++;
   if (perf.t < 2000) return;
   const avg = perf.sum / perf.n; perf.t = perf.sum = perf.n = 0;
   if (avg > 22 && RS > .5) { RS = Math.max(.5, RS - .15); resize(); }
+  else if (avg < 15 && RS < 1) { RS = Math.min(1, RS + .15); resize(); }  // and it climbs back once things run smoothly again
 }
 function resize() {
   const cap = D.settings.fx === 'low' ? 1 : 1.5;
@@ -5586,7 +6522,7 @@ function updateHUD(dt) {
   const st = Remotes.invoke('GetStats'), b = Remotes.invoke('GetBiome'), B = BIOMES[b.id];
   setText($biomeName, B.name); $biomeName.style.color = B.label;
   setText($biomeSub, `${mmss(b.left)} left · Biome Luck ×${B.luck}`);
-  const s = `Luck <b>×${st.luck.toFixed(2)}</b> · Cooldown <b>${st.cooldown.toFixed(2)}s</b> · ${st.tenth ? '<b class="gold">×2 Luck next roll</b>' : `×2 Luck in <b>${st.toTenth}</b>`}${st.elixir ? ' · <b class="violet">Starlight ×50</b>' : ''}${st.adminLuck > 0 || st.adminCd != null || st.adminForced ? ' · <b class="admin">ADMIN</b>' : ''}`;
+  const s = `Luck <b>×${fmtLuck(st.luck)}</b> · Cooldown <b>${st.cooldown.toFixed(2)}s</b> · ${st.tenth ? '<b class="gold">×2 Luck next roll</b>' : `×2 Luck in <b>${st.toTenth}</b>`}${st.elixir ? ' · <b class="violet">Starlight ×50</b>' : ''}${st.adminLuck > 0 || st.adminCd != null || st.adminForced ? ' · <b class="admin">ADMIN</b>' : ''}`;
   if (s !== lastStat) { lastStat = s; $stat.innerHTML = s; $stat.title = `Base ${st.base.toFixed(2)} (gear +${pct(st.gearLuck)}, potions +${pct(st.potLuck)}, milestones +${pct(st.permaLuck)}, pearls +${pct(st.pearlLuck)}) × rebirth ${st.rebirthMult.toFixed(1)} × biome ${st.biomeLuck}${st.totem > 1 ? ` × totem ${st.totem}` : ''}${st.abLuck ? ` · ability +${pct(st.abLuck)} Luck` : ''}${st.abNext > 1 ? ` · ability ×${st.abNext} next roll` : ''}${st.abMult > 1 ? ` · Overdrive ×${st.abMult}` : ''}${st.abStreak > 1 ? ` · Hot Streak ×${st.abStreak} this roll` : ''}`; }
   metaT -= dt; if (metaT <= 0) { metaT = .25; updateMeta(); }
   const el = (performance.now() - clientLast) / 1000, frac = rolling ? 1 : clamp(1 - el / st.cooldown, 0, 1);
@@ -5598,6 +6534,13 @@ function updateHUD(dt) {
 function refreshToggles() {
   $autoBtn.classList.toggle('on', autoRoll); $autoBtn.querySelector('em').textContent = autoRoll ? 'ON' : 'OFF';
   $quickBtn.classList.toggle('on', D.settings.quick); $quickBtn.querySelector('em').textContent = D.settings.quick ? 'ON' : 'OFF';
+  const tb = $('#timeBtn'); tb.classList.toggle('on', D.settings.time !== 'auto'); tb.querySelector('em').textContent = TIME_LABEL[D.settings.time];
+}
+// the Time button and N cycle Auto → Day → Night → Clock
+function cycleTime() {
+  const next = TIME_MODES[(TIME_MODES.indexOf(D.settings.time) + 1) % TIME_MODES.length];
+  call('UpdateSettings', { time: next }); Sfx.click();
+  toast(next === 'auto' ? 'Time follows the weather' : next === 'clock' ? 'Time follows your clock' : next === 'day' ? 'It is now always day' : 'It is now always night');
 }
 
 /* ---------- rolling sequence ---------- */
@@ -5643,6 +6586,39 @@ function spinReel(a, ms) {
   });
 }
 const hideReel = () => $reel.classList.remove('show');
+const $rtWrap = $('#rtWrap'), $gban = $('#gban');
+// T3 reveal: the name drops in letter by letter, each one throwing sparks as it lands
+function revealLetters(a) {
+  const tok = rtToken, grad = gradCss(a);
+  $rt.classList.add('letters');
+  $rtName.innerHTML = [...a.name].map((ch, i) => `<span class="lt" style="animation-delay:${i * 45}ms">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('');
+  const full = $rtName.offsetWidth;
+  [...$rtName.children].forEach((sp, i) => {
+    Object.assign(sp.style, { backgroundImage: grad, backgroundSize: `${full}px 100%`, backgroundPosition: `${-sp.offsetLeft}px 0` });
+    setTimeout(() => {
+      if (tok !== rtToken || LOW) return;
+      const r = sp.getBoundingClientRect(); for (let k = 0; k < 4; k++) RFX.spark(r.left + r.width / 2, r.bottom - 4, rand(-160, 160), rand(-260, -60), pick(a.colors), rand(.3, .6), rand(1.5, 3));
+      RFX.go();
+    }, i * 45 + 260);
+  });
+}
+// T4 reveal: the name scrambles and decodes left to right, then glitches into place
+function revealDecode(a) {
+  const tok = rtToken, name = a.name, pool = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@*', t0 = performance.now(), ms = 620;
+  const step = () => {
+    if (tok !== rtToken) return;
+    const q = Math.min(1, (performance.now() - t0) / ms), n = Math.floor(q * name.length);
+    $rtName.textContent = name.slice(0, n) + [...name.slice(n)].map(ch => ch === ' ' ? ' ' : pool[(Math.random() * pool.length) | 0]).join('');
+    if (q < 1) setTimeout(step, 30); else $rtName.textContent = name;
+  };
+  step();
+}
+// the server-wide banner for 1 in a million and up
+function globalBanner(a) {
+  const sp = $gban.firstElementChild; sp.innerHTML = `GLOBAL · Clawd found ${auraNameHTML(a, 14)} · ${esc(oneIn(a).toUpperCase())}`;
+  $gban.style.setProperty('--gc', rgba(a.tier.color, .8)); sp.style.color = a.tier.color;
+  $gban.classList.remove('go'); void $gban.offsetWidth; $gban.classList.add('go');
+}
 const $dim = $('#rtDim'), $chev = [...document.querySelectorAll('.rchev')], $tier = $('#rtTier'), $echo = $('#rtEcho');
 // screen-space particles for the roll: sparks off the reel frame, and the burst, ring and confetti when a name lands.
 // It runs its own short animation loop only while something is flying.
@@ -5697,9 +6673,10 @@ function countUp(a) {
     if (tok !== rtToken) return;
     const q = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - q, 3);
     $rtRar.textContent = q < 1 ? '1 in ' + fmt(Math.max(1, Math.round(Math.pow(10, L * e)))) : oneIn(a);
-    if (q < 1) requestAnimationFrame(step);
+    if (q < 1) requestAnimationFrame(step); else lock();
   };
-  requestAnimationFrame(step); setTimeout(() => { if (tok === rtToken) $rtRar.textContent = oneIn(a); }, ms + 200);
+  let locked = false; const lock = () => { if (locked || tok !== rtToken) return; locked = true; $rtRar.textContent = oneIn(a); $rtRar.classList.remove('lock'); void $rtRar.offsetWidth; $rtRar.classList.add('lock'); };
+  requestAnimationFrame(step); setTimeout(lock, ms + 200);
 }
 // the flash of rays behind a revealed name, sized to the tier
 function nameBurst(a) {
@@ -5758,6 +6735,12 @@ function showRoll(a, mode, res) {
   }
   $rtSub.innerHTML = sub;
   $rt.classList.remove('cyc', 'slam'); void $rt.offsetWidth; $rt.classList.add('show', mode);
+  const ct = a.id === 'finaltoken' ? 4 : a.cut || 0, tok0 = rtToken;
+  $rt.classList.toggle('cutrev', mode === 'slam' && ct >= 1); $rt.classList.remove('letters'); $rtWrap.classList.remove('cflick');
+  if (mode === 'slam' && ct >= 1) $rt.style.setProperty('--tc2', rgba(a.tier.color, .9));
+  if (mode === 'slam' && ct >= 2) setTimeout(() => { if (tok0 === rtToken) { $rtWrap.classList.remove('cflick'); void $rtWrap.offsetWidth; $rtWrap.classList.add('cflick'); } }, ct >= 4 ? 680 : 60);
+  if (mode === 'slam' && ct === 3) revealLetters(a);
+  if (mode === 'slam' && ct >= 4) revealDecode(a);
   if (mode === 'slam') {
     hideReel(); nameBurst(a); RFX.land(a);
     $tier.textContent = a.tier.name.toUpperCase(); $tier.style.color = a.tier.color;
@@ -5778,13 +6761,14 @@ async function doRoll(manual) {
   $rt.style.zIndex = 35;
   $rt.classList.remove('show');
   await spinReel(a, quick ? 450 : a.prismatic ? 1700 : a.cut ? 1100 : a.tier.idx >= 3 ? 1600 : 1150);
-  if (a.cut && D.settings.cutscenes) { hideReel(); $dim.classList.remove('show', 'hot'); closePanel(); $rt.style.zIndex = 60; await Cut.play(a); }
+  if (a.cut && D.settings.cutscenes) { hideReel(); $dim.classList.remove('show', 'hot'); closePanel(); $rt.style.zIndex = 60; await Cut.play(a, { breakthrough: !!res.native }); }
   showRoll(a, 'slam', res); rollBurst(a);
   Sfx.slam(a.tier.idx); Clawd.snap(a.cut ? 4 : 2); Clawd.liftTarget = 0;
   if (a.rarity >= 1000) shake();
-  syncAura(); Bots.playerRolled(a);
+  syncAura(); Bots.playerRolled(a); Online.rolled(res.key);
   if (a.rarity >= 1e4) {
     const g = a.rarity >= 1e6;
+    if (g) globalBanner(a);
     feed(`<span style="color:${g ? '#ff7a45' : '#ffc83d'}">[${g ? 'GLOBAL' : 'Server'}]</span> ${meTag()}Clawd HAS FOUND ${auraNameHTML(a, 13)}, CHANCE OF ${res.native ? '1 in ' + fmt(res.effective) : oneIn(a)}`);
   }
   else if (res.mut) feed(`<span style="color:${MUTATIONS[res.mut].color}">[Mutation]</span> ${meTag()}Clawd rolled ${auraNameHTML(a, 13)}!`);
@@ -5818,7 +6802,7 @@ const PANELS = {
   rewards: { title: 'Rewards', tabs: [['daily', 'Daily'], ['milestones', 'Milestones'], ['quests', 'Quests']], render: renderRewards },
   profile: { title: 'Profile', tabs: [['showcase', 'Showcase'], ['leaderboard', 'Leaderboard'], ['cosmetics', 'Cosmetics'], ['rebirth', 'Rebirth']], render: renderProfile },
   market: { title: 'Market', tabs: [['swap', 'Swap Shop'], ['totems', 'Totems']], render: renderMarket },
-  servers: { title: 'Servers', tabs: [['list', 'Servers'], ['friends', 'Friends']], render: renderServers },
+  servers: { title: 'Servers', tabs: [['list', 'Servers'], ['online', 'Online'], ['friends', 'Friends']], render: renderServers },
   settings: { title: 'Settings', tabs: null, render: renderSettings },
   admin: { title: 'Admin', tabs: null, render: renderAdmin },
 };
@@ -6014,7 +6998,7 @@ const Inspect = {
     const k = w / 380, gx = w / 2, gy = h * .74, u = 4 * k;
     c.fillStyle = 'rgba(255,255,255,.05)'; c.beginPath(); c.ellipse(gx, gy, w * .42, w * .09, 0, 0, TAU); c.fill();
     const hov = this.hidden ? 0 : a.lev * k * .7 + Math.sin(T * 2.2) * 2.4 * k, bob = Math.sin(T * 2.4) * .12 * u;
-    const feet = gy - hov, top = feet - 13 * u - bob, bot = feet - 4 * u - bob;
+    const feet = gy - hov, top = feet - 12 * u - bob, bot = feet - 3 * u - bob;
     const G = { u, k, gx, gy, feet, top, bot, cx: gx, cy: (top + bot) / 2, hov }, P = { cx: G.cx, cy: G.cy, gy, k, low: LOW };
     c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(gx, gy, 9.5 * u, 2.2 * u, 0, 0, TAU); c.fill();
     if (this.fx) { this.fx.update(dt); this.fx.draw(c, 'back', P); }
@@ -6068,7 +7052,11 @@ function renderSettings() {
   <div class="set-row"><div><b>Sound</b><div class="meta">Roll ticks, claw snaps and cutscene risers.</div></div>${tog('sound', s.sound)}</div>
   <div class="set-row"><div><b>Volume</b></div><input type="range" min="0" max="1" step="0.05" value="${s.vol}" data-key="vol"></div>
   <div class="set-row"><div><b>Cutscenes</b><div class="meta">Starburst reveal for 1 in 10,000+ auras.</div></div>${tog('cutscenes', s.cutscenes)}</div>
+  <div class="set-row"><div><b>Short cutscenes</b><div class="meta">Skip the build-up and go straight to the impact and reveal.</div></div>${tog('cutShort', s.cutShort)}</div>
+  <div class="set-row"><div><b>Reduce flashing</b><div class="meta">No colour-inversion flashes, and softer white flashes in cutscenes.</div></div>${tog('reduceFlash', s.reduceFlash)}</div>
+  <div class="set-row"><div><b>Reduce motion</b><div class="meta">No camera shake, roll or zoom punches in cutscenes. Also follows your system's reduced-motion setting.</div></div>${tog('reduceMotion', s.reduceMotion)}</div>
   <div class="set-row"><div><b>Quick Roll</b><div class="meta">Shorter rolling animation; cooldown still applies.</div></div>${tog('quick', s.quick)}</div>
+  <div class="set-row"><div><b>Time of day</b><div class="meta">Auto follows the weather. Day and Night stay put whatever the weather. Clock follows the time on your computer. Shortcut: <b>N</b>.</div></div><div class="row">${TIME_MODES.map(m => `<button class="btn sbtn ${s.time === m ? 'pri' : ''}" data-act="set" data-key="time" data-val="${m}">${{ auto: 'Auto', day: 'Day', night: 'Night', clock: 'Clock' }[m]}</button>`).join('')}</div></div>
   <div class="set-row"><div><b>Effects quality</b><div class="meta">Low disables glow blur and halves particles.</div></div><div class="row"><button class="btn sbtn ${s.fx === 'high' ? 'pri' : ''}" data-act="set" data-key="fx" data-val="high">High</button><button class="btn sbtn ${s.fx === 'low' ? 'pri' : ''}" data-act="set" data-key="fx" data-val="low">Low</button></div></div>
   <div class="set-row"><div><b>Auto-Equip</b><div class="meta">Equip a new aura at or above this rarity when it beats your current one.</div></div><select data-key="autoEquip">${opts(AUTO_EQUIP_OPTS, s.autoEquip, v => v === 2 ? 'Any rarer aura' : '1 in ' + fmt(v) + '+')}</select></div>
   <div class="set-row"><div><b>Auto-Delete</b><div class="meta">Delete auras below this rarity the moment they're rolled. They still count in the Index. Mutated auras are never auto-deleted.</div></div><select data-key="autoSkip">${opts(AUTO_SKIP_OPTS, s.autoSkip, v => 'Below 1 in ' + fmt(v))}</select></div>
@@ -6079,7 +7067,7 @@ function renderSettings() {
     <div><div class="meta">Best aura</div><div class="v">${best ? auraNameHTML(best, 15) : '—'}</div></div>
     <div><div class="meta">Index</div><div class="v">${found} / ${AURAS.length}</div></div>
     <div><div class="meta">Play time</div><div class="v">${hrs}h ${mins}m</div></div>
-    <div><div class="meta">Luck (now)</div><div class="v">×${st.luck.toFixed(2)}</div></div>
+    <div><div class="meta">Luck (now)</div><div class="v">×${fmtLuck(st.luck)}</div></div>
     <div><div class="meta">Cooldown</div><div class="v">${st.cooldown.toFixed(2)}s</div></div>
   </div>
   <h3 class="sec">Data</h3>
@@ -6090,7 +7078,7 @@ function renderSettings() {
 const ADMIN_HELP = [
   ['/give <aura|all> [amount]', 'add auras to storage'], ['/take <aura> [amount]', 'remove auras'],
   ['/equip <aura>', 'equip any aura (grants one if needed)'], ['/roll <aura>', 'force your next roll'],
-  ['/cutscene <aura>', 'preview an aura cutscene'], ['/luck <multiplier|off>', 'extra luck multiplier'],
+  ['/cutscene <aura>', 'preview an aura cutscene'], ['/luck <amount|inf|off>', 'extra luck, any size: 1e50, 5qa, inf'],
   ['/cooldown <seconds|off>', 'override roll cooldown'], ['/biome <name> [seconds]', 'start a biome now'],
   ['/potion <name|all> [amount]', 'add potions'], ['/gear <name|all>', 'grant claw gear'],
   ['/discover <aura|all>', 'add to the Aura Index'], ['/unlock', 'all gear, upgrades and Index'],
@@ -6261,6 +7249,12 @@ $pbody.addEventListener('keydown', e => {
 $pbody.addEventListener('input', e => { if (e.target.dataset.key === 'vol') call('UpdateSettings', { vol: +e.target.value }); });
 $pbody.addEventListener('pointerup', e => { if (e.target.dataset.key === 'vol') e.target.blur(); });
 $('#pclose').addEventListener('click', closePanel);
+// online play: the name box, the Online button, and going back online on load if you were online last time
+$pbody.addEventListener('input', e => { if (e.target.id === 'onlName') { Online.prefs.name = e.target.value; Online.savePrefs(); } });
+$pbody.addEventListener('keydown', e => { if (e.target.id === 'onlName' && e.key === 'Enter') { e.target.blur(); Online.connect(); } });
+$('#onlineBtn').addEventListener('click', () => { Sfx.init(); panelTab.servers = 'online'; if (panelName === 'servers') renderPanel(); else openPanel('servers'); $('#onlineBtn').blur(); });
+addEventListener('pagehide', () => Online.leave());
+Online.check().then(a => { if (a && Online.prefs.auto) Online.connect(); });
 document.querySelectorAll('.side-btn').forEach(b => b.addEventListener('click', () => { openPanel(b.dataset.panel); b.blur(); }));
 
 /* ---------- input ---------- */
@@ -6268,12 +7262,14 @@ $rollBtn.addEventListener('click', () => { doRoll(true); $rollBtn.blur(); });
 $('#interact').addEventListener('click', () => { interact(); $('#interact').blur(); });
 $('#abil').addEventListener('click', e => { if (e.target.closest('[data-act="ability"]')) useAbility(); });
 $autoBtn.addEventListener('click', () => { Sfx.init(); autoRoll = !autoRoll; refreshToggles(); Sfx.click(); $autoBtn.blur(); });
+$('#timeBtn').addEventListener('click', () => { Sfx.init(); cycleTime(); $('#timeBtn').blur(); });
 $quickBtn.addEventListener('click', () => { Sfx.init(); call('UpdateSettings', { quick: !D.settings.quick }); Sfx.click(); $quickBtn.blur(); });
 const KEYMAP = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
 addEventListener('keydown', e => {
+  if (Cut.active && ['Space', 'Enter', 'Escape', 'NumpadEnter'].includes(e.code)) { e.preventDefault(); Cut.skip(); return; }
   const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '');
-  if (e.code === 'Escape') { if (dialogOpen) confirmDialog.cancel?.(); else if (Inspect.key) Inspect.close(); else if (Trade.bot) Trade.cancel(false); else if (Trade.menuBot) Trade.closeMenu(); else closePanel(); return; }
-  if (typing || dialogOpen || Trade.bot) return;
+  if (e.code === 'Escape') { if (dialogOpen) confirmDialog.cancel?.(); else if (Inspect.key) Inspect.close(); else if (PTrade.peer) PTrade.cancel(); else if (Trade.bot) Trade.cancel(false); else if (Trade.menuBot) Trade.closeMenu(); else closePanel(); return; }
+  if (typing || dialogOpen || Trade.bot || PTrade.peer) return;
   if (KEYMAP[e.code]) { KEYS[KEYMAP[e.code]] = true; e.preventDefault(); return; }
   if (e.repeat) return;
   if (e.code === 'Space' || e.code === 'KeyR') { e.preventDefault(); doRoll(true); }
@@ -6288,6 +7284,7 @@ addEventListener('keydown', e => {
   else if (e.code === 'KeyP') openPanel('profile');
   else if (e.code === 'KeyM') openPanel('market');
   else if (e.code === 'KeyJ') openPanel('servers');
+  else if (e.code === 'KeyN') cycleTime();
   else if (e.code === 'Enter' || e.code === 'Slash') { e.preventDefault(); Chat.open(); }
   else if (e.code === 'KeyF') Clawd.toggleFlight();
   else if (e.code === 'KeyG') Clawd.burst();
@@ -6298,7 +7295,11 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (KEYMAP[e.code]) KEYS[KEYMAP[e.code]] = false; });
 addEventListener('blur', () => { for (const k in KEYS) KEYS[k] = false; });
 addEventListener('pointerdown', () => Sfx.init());
+// clicking anywhere during a cutscene skips ahead (and doesn't also walk Clawd)
+addEventListener('pointerdown', e => { if (Cut.active && !Cut.shattered) { Cut.skip(); e.stopPropagation(); } }, true);
 cv.addEventListener('pointerdown', e => {
+  const peer = Online.hit(e.clientX, e.clientY);
+  if (peer) { PTrade.openMenu(peer, e.clientX, e.clientY); return; }
   const bot = Bots.hit(e.clientX, e.clientY);
   if (bot) { Trade.openMenu(bot, e.clientX, e.clientY); return; }
   Trade.closeMenu();
@@ -6308,8 +7309,10 @@ cv.addEventListener('pointerdown', e => {
 });
 
 /* ---------- server events ---------- */
+let lastTime = D.settings.time;
 Remotes.on('DataChanged', snap => {
   D = snap; Sfx.vol(); refreshToggles();
+  if (D.settings.time !== lastTime) { lastTime = D.settings.time; refreshEnv(); }
   if (D.settings.fx !== lastFx) { lastFx = D.settings.fx; RS = 1; resize(); }
   if (!rolling) syncAura();
   applyBorder();
@@ -6319,8 +7322,11 @@ Remotes.on('DataChanged', snap => {
   if (panelName && panelName !== 'admin' && !(ae && $pbody.contains(ae) && /SELECT|INPUT/.test(ae.tagName))) renderPanel();
 });
 Remotes.on('Announce', ({ text }) => { feed(`<span style="color:var(--bad)">[ADMIN]</span> ${esc(text)}`); toast(esc(text)); });
+// re-aims the sky after the time setting changes, and keeps Clock mode in step with the real time
+let envBiome = Remotes.invoke('GetBiome').id, envClockT = 0;
+function refreshEnv() { envTarget = biomeEnv(BIOMES[envBiome]); }
 Remotes.on('BiomeChanged', ({ id }) => {
-  envTarget = biomeEnv(BIOMES[id]); Bots.weather(id);
+  envBiome = id; envTarget = biomeEnv(BIOMES[id]); Bots.weather(id);
   const b = BIOMES[id];
   if (id === 'normal') feed(`<span style="color:#cfe8ff">[Biome]</span> The skies have cleared.`);
   else { banner(b.name, b.label); feed(`<span style="color:${b.label}">[Biome]</span> ${esc(b.name)} has begun! Luck ×${b.luck}${id === 'glitch' ? ' — something is wrong with reality…' : ''}`); }
@@ -6345,10 +7351,10 @@ function frame(now) {
   const raw = now - last, dt = Math.min(.05, Math.max(0, raw / 1000)); last = now; T += dt;
   LOW = D.settings.fx === 'low';
   Server.tick(dt);
-  Clawd.update(dt); Cast.update(dt); Bots.update(dt); Trade.update(dt); worldInteractions(); auraFX.update(dt); updateEnv(dt); updateWeather(dt);
+  Clawd.update(dt); Cast.update(dt); Bots.update(dt); Online.update(dt); Trade.update(dt); PTrade.update(dt); worldInteractions(); auraFX.update(dt); updateEnv(dt); updateWeather(dt);
   cam.x = lerp(cam.x, Clawd.x, 1 - Math.exp(-dt * 4));
   if (!(Cut.active && Cut.opaque)) drawWorld();
-  if (Cut.active) Cut.frame(dt);
+  if (Cut.active) { try { Cut.frame(dt); } catch (e) { console.error(e); Cut.abort(); } }
   adaptQuality(raw);
   updateHUD(dt);
   requestAnimationFrame(frame);
