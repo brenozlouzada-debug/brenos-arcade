@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Pure Randomness — Chaos Game</title>
+<style>
+  :root {
+    --bg: #16171d;
+    --panel: #1f212b;
+    --panel-border: rgba(255, 255, 255, 0.08);
+    --text: #ffffff;
+    --muted: #9aa0b4;
+    --yellow: #f5c518;
+    --orange: #ff8a3d;
+    --green: #3ecf7a;
+    --blue: #4a9eff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 14px 12px;
+    gap: 8px;
+  }
+
+  .header {
+    text-align: center;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    flex: 0 0 auto;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .header h1 {
+    font-size: clamp(1.7rem, 6.2vw, 2.85rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .header .sub {
+    display: block;
+    font-size: clamp(1.45rem, 5.4vw, 2.5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-top: 2px;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 560px;
+    min-height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  canvas.dragging {
+    cursor: grabbing;
+  }
+
+  .counter-wrap {
+    flex: 0 0 auto;
+    text-align: center;
+    line-height: 1;
+    padding: 2px 0;
+  }
+
+  .counter {
+    font-size: clamp(1.55rem, 5.2vw, 2.25rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .controls {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    font-size: 0.78rem;
+  }
+
+  .btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  button:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  button.active {
+    background: rgba(245, 197, 24, 0.16);
+    border-color: var(--yellow);
+    color: var(--yellow);
+  }
+
+  .slider-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    flex: 1 1 130px;
+    min-width: 120px;
+  }
+
+  .slider-group label {
+    white-space: nowrap;
+    font-weight: 600;
+    color: #d6dae6;
+  }
+
+  .slider-group .val {
+    font-variant-numeric: tabular-nums;
+    color: var(--yellow);
+    font-weight: 700;
+    min-width: 2.5em;
+    text-align: right;
+  }
+
+  input[type="range"] {
+    flex: 1;
+    width: 100%;
+    accent-color: var(--yellow);
+    cursor: pointer;
+    height: 18px;
+  }
+</style>
+</head>
+<body>
+<a href="../../index.html" title="Back to Arcade" style="position:fixed;top:10px;left:10px;z-index:2147483647;display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:rgba(0,0,0,0.6);color:#fff;font:14px/1 system-ui,-apple-system,sans-serif;border-radius:50%;text-decoration:none;opacity:0.4;transition:opacity .15s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.4">&larr;</a>
+<div class="app">
+  <header class="header">
+    <h1>PURE RANDOMNESS.<span class="sub">WATCH WHAT APPEARS.</span></h1>
+  </header>
+
+  <div class="stage">
+    <canvas id="scene"></canvas>
+  </div>
+
+  <div class="counter-wrap">
+    <div class="counter" id="jumpCounter">JUMPS: 0</div>
+  </div>
+
+  <section class="controls" aria-label="Simulation controls">
+    <div class="btn-group">
+      <button type="button" id="playPauseBtn">Pause</button>
+      <button type="button" id="restartBtn">Restart</button>
+      <button type="button" id="colorModeBtn" class="active">Vertex Colors</button>
+    </div>
+
+    <div class="slider-group">
+      <label for="speedSlider">Speed</label>
+      <input type="range" id="speedSlider" min="0" max="1" step="0.001" value="0.547" />
+      <span class="val" id="speedVal">600/s</span>
+    </div>
+
+    <div class="slider-group">
+      <label for="ratioSlider">Ratio</label>
+      <input type="range" id="ratioSlider" min="0.3" max="0.7" step="0.01" value="0.5" />
+      <span class="val" id="ratioVal">0.50</span>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const MAX_JUMPS = 100000;
+  const MIN_JUMPS_PER_SEC = 1;
+  const MAX_JUMPS_PER_SEC = 120000;
+  const DEFAULT_JUMPS_PER_SEC = 600;
+
+  const VERTEX_DEFS = [
+    { name: "top", color: "#ff8a3d", rgb: "255, 138, 61" },
+    { name: "bottom-left", color: "#3ecf7a", rgb: "62, 207, 122" },
+    { name: "bottom-right", color: "#4a9eff", rgb: "74, 158, 255" }
+  ];
+
+  const canvas = document.getElementById("scene");
+  const ctx = canvas.getContext("2d");
+  const dotCanvas = document.createElement("canvas");
+  const dotCtx = dotCanvas.getContext("2d");
+
+  const jumpCounterEl = document.getElementById("jumpCounter");
+  const playPauseBtn = document.getElementById("playPauseBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const colorModeBtn = document.getElementById("colorModeBtn");
+  const speedSlider = document.getElementById("speedSlider");
+  const speedValEl = document.getElementById("speedVal");
+  const ratioSlider = document.getElementById("ratioSlider");
+  const ratioValEl = document.getElementById("ratioVal");
+
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+
+  // Normalized coordinates (0..1 within canvas CSS box) so vertices scale cleanly on resize
+  let normVertices = [
+    { x: 0.5, y: 0.14 },
+    { x: 0.14, y: 0.86 },
+    { x: 0.86, y: 0.86 }
+  ];
+
+  let currentPoint = { x: 0.5, y: 0.5 };
+  let startPoint = { x: 0.5, y: 0.5 };
+  let jumpCount = 0;
+  let isPaused = false;
+  let colorByVertex = true;
+  let jumpRatio = 0.5;
+  let jumpsPerSec = DEFAULT_JUMPS_PER_SEC;
+
+  // Intro & pacing state
+  let jumpAccumulator = 0;
+  let lastFrameTime = performance.now();
+  let lastJump = null; // { fromX, fromY, toX, toY, vertexIdx, timestamp }
+  let draggingVertexIdx = -1;
+  let pointerMovedDuringDrag = false;
+
+  function toPx(normPt) {
+    return {
+      x: normPt.x * width,
+      y: normPt.y * height
+    };
+  }
+
+  function toNorm(pxX, pxY) {
+    return {
+      x: Math.min(0.98, Math.max(0.02, pxX / Math.max(1, width))),
+      y: Math.min(0.98, Math.max(0.02, pxY / Math.max(1, height)))
+    };
+  }
+
+  function computeEquilateralNormVertices() {
+    const padX = width * 0.06;
+    const padTop = height * 0.05;
+    const padBottom = height * 0.06;
+    const availW = Math.max(60, width - padX * 2);
+    const availH = Math.max(60, height - padTop - padBottom);
+
+    // Equilateral triangle height is side * sqrt(3)/2
+    const sqrt3Over2 = Math.sqrt(3) / 2;
+    let side = Math.min(availW, availH / sqrt3Over2);
+    const triH = side * sqrt3Over2;
+
+    const cx = width * 0.5;
+    const topY = padTop + (availH - triH) * 0.5;
+    const botY = topY + triH;
+
+    return [
+      { x: cx / width, y: topY / height },
+      { x: (cx - side * 0.5) / width, y: botY / height },
+      { x: (cx + side * 0.5) / width, y: botY / height }
+    ];
+  }
+
+  function randomPointInsideTriangle() {
+    // Barycentric uniform sampling inside triangle V0, V1, V2
+    const v0 = toPx(normVertices[0]);
+    const v1 = toPx(normVertices[1]);
+    const v2 = toPx(normVertices[2]);
+
+    let r1 = Math.random();
+    let r2 = Math.random();
+    if (r1 + r2 > 1) {
+      r1 = 1 - r1;
+      r2 = 1 - r2;
+    }
+
+    const px = v0.x + r1 * (v1.x - v0.x) + r2 * (v2.x - v0.x);
+    const py = v0.y + r1 * (v1.y - v0.y) + r2 * (v2.y - v0.y);
+    return toNorm(px, py);
+  }
+
+  function plotDotOnOffscreen(normPt, vertexIdx) {
+    const pt = toPx(normPt);
+    const x = pt.x * dpr;
+    const y = pt.y * dpr;
+    const radius = 1.5 * dpr;
+    const alpha = 0.85;
+
+    dotCtx.save();
+    dotCtx.fillStyle = colorByVertex
+      ? `rgba(${VERTEX_DEFS[vertexIdx].rgb}, ${alpha})`
+      : `rgba(255, 255, 255, ${alpha})`;
+    dotCtx.beginPath();
+    dotCtx.arc(x, y, radius, 0, Math.PI * 2);
+    dotCtx.fill();
+    dotCtx.restore();
+  }
+
+  function plotStartDotOnOffscreen() {
+    const pt = toPx(startPoint);
+    dotCtx.save();
+    dotCtx.fillStyle = "#ffffff";
+    dotCtx.shadowColor = "rgba(255, 255, 255, 0.7)";
+    dotCtx.shadowBlur = 6 * dpr;
+    dotCtx.beginPath();
+    dotCtx.arc(pt.x * dpr, pt.y * dpr, 4.2 * dpr, 0, Math.PI * 2);
+    dotCtx.fill();
+    dotCtx.restore();
+  }
+
+  function clearOffscreen() {
+    dotCtx.clearRect(0, 0, dotCanvas.width, dotCanvas.height);
+  }
+
+  function updateCounter() {
+    jumpCounterEl.textContent = `JUMPS: ${jumpCount.toLocaleString("en-US")}`;
+  }
+
+  function resetSimulation(customStartNorm = null) {
+    clearOffscreen();
+    jumpCount = 0;
+    jumpAccumulator = 0;
+    lastJump = null;
+
+    startPoint = customStartNorm
+      ? { x: customStartNorm.x, y: customStartNorm.y }
+      : randomPointInsideTriangle();
+    currentPoint = { x: startPoint.x, y: startPoint.y };
+
+    plotStartDotOnOffscreen();
+    updateCounter();
+
+    if (isPaused) {
+      renderFrame(performance.now());
+    }
+  }
+
+  function stepOnce(now = performance.now()) {
+    if (jumpCount >= MAX_JUMPS) return false;
+
+    const vertexIdx = Math.floor(Math.random() * 3);
+    const target = normVertices[vertexIdx];
+
+    const fromPx = toPx(currentPoint);
+    const nextNorm = {
+      x: currentPoint.x + (target.x - currentPoint.x) * jumpRatio,
+      y: currentPoint.y + (target.y - currentPoint.y) * jumpRatio
+    };
+    const toPxPt = toPx(nextNorm);
+
+    currentPoint = nextNorm;
+    jumpCount += 1;
+    plotDotOnOffscreen(currentPoint, vertexIdx);
+
+    lastJump = {
+      fromX: fromPx.x,
+      fromY: fromPx.y,
+      toX: toPxPt.x,
+      toY: toPxPt.y,
+      vertexIdx,
+      timestamp: now
+    };
+
+    return true;
+  }
+
+  function sliderToJumpsPerSec(t) {
+    const clamped = Math.max(0, Math.min(1, t));
+    const ratio = MAX_JUMPS_PER_SEC / MIN_JUMPS_PER_SEC;
+    return MIN_JUMPS_PER_SEC * Math.pow(ratio, clamped);
+  }
+
+  function jumpsPerSecToSlider(rate) {
+    const clamped = Math.max(MIN_JUMPS_PER_SEC, Math.min(MAX_JUMPS_PER_SEC, rate));
+    const ratio = MAX_JUMPS_PER_SEC / MIN_JUMPS_PER_SEC;
+    return Math.log(clamped / MIN_JUMPS_PER_SEC) / Math.log(ratio);
+  }
+
+  function formatJumpsPerSec(rate) {
+    const rounded = Math.round(rate);
+    if (rounded >= 1000) {
+      const k = rounded / 1000;
+      return `${k >= 10 ? Math.round(k) : Number(k.toFixed(1))}k/s`;
+    }
+    return `${rounded}/s`;
+  }
+
+  function advanceSimulation(dtMs, now) {
+    if (isPaused || jumpCount >= MAX_JUMPS) return;
+    const prevJump = jumpCount;
+    const dtSec = Math.max(0, dtMs) / 1000;
+    jumpAccumulator += jumpsPerSec * dtSec;
+    const steps = Math.min(MAX_JUMPS - jumpCount, Math.floor(jumpAccumulator));
+    if (steps > 0) {
+      jumpAccumulator -= steps;
+      for (let i = 0; i < steps; i++) {
+        stepOnce(now);
+      }
+    }
+    if (jumpCount !== prevJump) {
+      updateCounter();
+    }
+    if (jumpCount >= MAX_JUMPS) {
+      jumpAccumulator = 0;
+      playPauseBtn.textContent = "Restart";
+    }
+  }
+
+  function renderFrame(now) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw accumulated offscreen dots
+    if (dotCanvas.width > 0 && dotCanvas.height > 0) {
+      ctx.drawImage(dotCanvas, 0, 0);
+    }
+
+    // Scale to CSS pixel coordinates for crisp vector overlays
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const showStepOverlay = jumpsPerSec <= 5 && lastJump !== null;
+    const highlightAge = lastJump ? now - lastJump.timestamp : Infinity;
+    const highlightWindowMs = Math.min(350, (1000 / Math.max(0.1, jumpsPerSec)) * 0.85);
+    const highlightActive = showStepOverlay && highlightAge < highlightWindowMs;
+
+    // Draw thin white line from old point to new point during slow intro
+    if (highlightActive && lastJump) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.lineWidth = 1.35;
+      ctx.beginPath();
+      ctx.moveTo(lastJump.fromX, lastJump.fromY);
+      ctx.lineTo(lastJump.toX, lastJump.toY);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw three glowing corner vertices (~8px radius)
+    for (let i = 0; i < 3; i++) {
+      const p = toPx(normVertices[i]);
+      const def = VERTEX_DEFS[i];
+      const isHighlighted = highlightActive && lastJump && lastJump.vertexIdx === i;
+      const isDragged = draggingVertexIdx === i;
+      const radius = isHighlighted || isDragged ? 10.5 : 8;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = def.color;
+      ctx.shadowColor = def.color;
+      ctx.shadowBlur = isHighlighted || isDragged ? 24 : 14;
+      ctx.fill();
+
+      if (isHighlighted || isDragged) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Draw moving current point on top
+    if (jumpCount > 0) {
+      const curPx = toPx(currentPoint);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(curPx.x, curPx.y, showStepOverlay ? 4.2 : 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
+      ctx.shadowBlur = 8;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function resizeCanvases(initial = false) {
+    const rect = canvas.getBoundingClientRect();
+    const newW = Math.max(1, Math.floor(rect.width));
+    const newH = Math.max(1, Math.floor(rect.height));
+    const newDpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    if (newW === width && newH === height && newDpr === dpr && !initial) return;
+
+    // Preserve offscreen dots scaled onto resized offscreen buffer
+    const prevOffscreen = document.createElement("canvas");
+    prevOffscreen.width = dotCanvas.width;
+    prevOffscreen.height = dotCanvas.height;
+    if (dotCanvas.width > 0 && dotCanvas.height > 0) {
+      prevOffscreen.getContext("2d").drawImage(dotCanvas, 0, 0);
+    }
+
+    width = newW;
+    height = newH;
+    dpr = newDpr;
+
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    dotCanvas.width = canvas.width;
+    dotCanvas.height = canvas.height;
+
+    if (initial) {
+      normVertices = computeEquilateralNormVertices();
+      startPoint = randomPointInsideTriangle();
+      currentPoint = { x: startPoint.x, y: startPoint.y };
+      plotStartDotOnOffscreen();
+      updateCounter();
+    } else if (prevOffscreen.width > 0 && prevOffscreen.height > 0) {
+      dotCtx.drawImage(prevOffscreen, 0, 0, dotCanvas.width, dotCanvas.height);
+    }
+
+    renderFrame(performance.now());
+  }
+
+  function hitTestVertex(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const hitRadius = 22;
+
+    for (let i = 0; i < 3; i++) {
+      const p = toPx(normVertices[i]);
+      const dx = x - p.x;
+      const dy = y - p.y;
+      if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const vIdx = hitTestVertex(e.clientX, e.clientY);
+    if (vIdx !== -1) {
+      draggingVertexIdx = vIdx;
+      pointerMovedDuringDrag = false;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add("dragging");
+    }
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (draggingVertexIdx === -1) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    normVertices[draggingVertexIdx] = toNorm(x, y);
+    pointerMovedDuringDrag = true;
+    renderFrame(performance.now());
+  });
+
+  function finishVertexDrag(e) {
+    if (draggingVertexIdx === -1) return;
+    if (canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+    draggingVertexIdx = -1;
+    canvas.classList.remove("dragging");
+    resetSimulation();
+  }
+
+  canvas.addEventListener("pointerup", finishVertexDrag);
+  canvas.addEventListener("pointercancel", finishVertexDrag);
+
+  canvas.addEventListener("click", (e) => {
+    if (pointerMovedDuringDrag) {
+      pointerMovedDuringDrag = false;
+      return;
+    }
+    if (hitTestVertex(e.clientX, e.clientY) !== -1) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    resetSimulation(toNorm(x, y));
+  });
+
+  playPauseBtn.addEventListener("click", () => {
+    if (jumpCount >= MAX_JUMPS) {
+      isPaused = false;
+      playPauseBtn.textContent = "Pause";
+      resetSimulation();
+      return;
+    }
+    isPaused = !isPaused;
+    playPauseBtn.textContent = isPaused ? "Play" : "Pause";
+    lastFrameTime = performance.now();
+    if (!isPaused) {
+      requestAnimationFrame(loop);
+    }
+  });
+
+  restartBtn.addEventListener("click", () => {
+    if (jumpCount >= MAX_JUMPS) {
+      playPauseBtn.textContent = isPaused ? "Play" : "Pause";
+    }
+    resetSimulation();
+  });
+
+  colorModeBtn.addEventListener("click", () => {
+    colorByVertex = !colorByVertex;
+    colorModeBtn.classList.toggle("active", colorByVertex);
+    colorModeBtn.textContent = colorByVertex ? "Vertex Colors" : "All White";
+    // Re-plot existing state cleanly in new color mode
+    const savedJumpCount = jumpCount;
+    const savedStart = { ...startPoint };
+    const savedRatio = jumpRatio;
+    clearOffscreen();
+    startPoint = savedStart;
+    currentPoint = { ...savedStart };
+    plotStartDotOnOffscreen();
+
+    // Deterministic replay only if needed, or fast re-seed from start point
+    // Note: since random jumps aren't stored, clear and restart from custom start point cleanly
+    jumpCount = 0;
+    jumpAccumulator = 0;
+    lastJump = null;
+    jumpRatio = savedRatio;
+    updateCounter();
+    renderFrame(performance.now());
+  });
+
+  speedSlider.value = jumpsPerSecToSlider(DEFAULT_JUMPS_PER_SEC).toFixed(3);
+  speedValEl.textContent = formatJumpsPerSec(jumpsPerSec);
+
+  speedSlider.addEventListener("input", () => {
+    jumpsPerSec = sliderToJumpsPerSec(parseFloat(speedSlider.value));
+    speedValEl.textContent = formatJumpsPerSec(jumpsPerSec);
+  });
+
+  ratioSlider.addEventListener("input", () => {
+    jumpRatio = parseFloat(ratioSlider.value);
+    ratioValEl.textContent = jumpRatio.toFixed(2);
+    resetSimulation();
+  });
+
+  window.addEventListener("resize", () => resizeCanvases(false));
+
+  function loop(now) {
+    const dtMs = Math.min(100, Math.max(0, now - lastFrameTime));
+    lastFrameTime = now;
+
+    advanceSimulation(dtMs, now);
+    renderFrame(now);
+
+    if (!isPaused) {
+      requestAnimationFrame(loop);
+    }
+  }
+
+  resizeCanvases(true);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

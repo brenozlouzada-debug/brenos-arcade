@@ -701,6 +701,18 @@
       <rect x="35" y="33" width="7" height="7" rx="1.5" fill="currentColor"/>
       <rect x="45" y="19" width="7" height="7" rx="1.5" fill="currentColor" opacity="0.7"/>
     </symbol>
+    <symbol id="icon-triangle" viewBox="0 0 64 64">
+      <path d="M32 8 L56 52 L8 52 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M20 30 L44 30 L32 52 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M26 19 L38 19 L32 30 Z M14 41 L26 41 L20 52 Z M38 41 L50 41 L44 52 Z" fill="currentColor" opacity="0.45"/>
+    </symbol>
+    <symbol id="icon-dots" viewBox="0 0 64 64">
+      <circle cx="32" cy="9" r="4.5" fill="currentColor"/><circle cx="9" cy="53" r="4.5" fill="currentColor"/><circle cx="55" cy="53" r="4.5" fill="currentColor"/>
+      <g fill="currentColor" opacity="0.6"><circle cx="31" cy="20" r="1.6"/><circle cx="24" cy="31" r="1.6"/><circle cx="39" cy="32" r="1.6"/><circle cx="18" cy="42" r="1.6"/><circle cx="31" cy="44" r="1.6"/><circle cx="45" cy="43" r="1.6"/><circle cx="27" cy="25" r="1.6"/><circle cx="36" cy="26" r="1.6"/><circle cx="23" cy="48" r="1.6"/><circle cx="41" cy="49" r="1.6"/><circle cx="14" cy="49" r="1.6"/><circle cx="50" cy="48" r="1.6"/></g>
+    </symbol>
+    <symbol id="icon-squiggle" viewBox="0 0 64 64">
+      <path d="M8 52 L14 41 L8 30 L14 19 L26 19 L32 8 L38 19 L50 19 L56 30 L50 41 L56 52 L44 52 L38 41 L26 41 L20 52 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+    </symbol>
     <symbol id="icon-rng" viewBox="0 0 64 64">
       <rect x="12" y="12" width="40" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="3"/>
       <circle cx="23" cy="23" r="3.5" fill="currentColor"/>
@@ -1198,7 +1210,7 @@
 <div class="wrap">
   <header>
     <h1 class="marquee">BRENO'S ARCADE</h1>
-    <div class="subtitle">48 games · pick a cabinet</div>
+    <div class="subtitle">51 games · pick a cabinet</div>
   </header>
 
   <div class="cabinet-row">
@@ -1593,6 +1605,27 @@
        <span class="tag">Music</span>
        <h2>Song Grid Maker</h2>
        <p>Click squares on the grid to build a song with melody and drums. Change the tempo, swap instruments, save your songs and play them back.</p>
+       <span class="play">Play</span>
+     </a>
+     <a class="card" style="--accent:#ff6ec7" href="games/sierpinski-zoom/index.html">
+       <div class="thumb"><i class="sun" aria-hidden="true"></i><i class="horizon" aria-hidden="true"></i><svg class="thumb-icon" viewBox="0 0 64 64"><use href="#icon-triangle"/></svg></div>
+       <span class="tag">Math</span>
+       <h2>Infinite Sierpiński Zoom</h2>
+       <p>Fly forever into a 3D Sierpiński pyramid that never runs out of detail. Spin it all the way around, turn on rainbow colours and music, and take snapshots.</p>
+       <span class="play">Play</span>
+     </a>
+     <a class="card" style="--accent:#69f0ae" href="games/chaos-game/index.html">
+       <div class="thumb"><i class="sun" aria-hidden="true"></i><i class="horizon" aria-hidden="true"></i><svg class="thumb-icon" viewBox="0 0 64 64"><use href="#icon-dots"/></svg></div>
+       <span class="tag">Math</span>
+       <h2>Pure Randomness</h2>
+       <p>Pick a random corner, jump halfway, drop a dot, repeat. Watch pure chance draw a perfect triangle pattern, one dot at a time.</p>
+       <span class="play">Play</span>
+     </a>
+     <a class="card" style="--accent:#ffd54f" href="games/sierpinski-arrowhead/index.html">
+       <div class="thumb"><i class="sun" aria-hidden="true"></i><i class="horizon" aria-hidden="true"></i><svg class="thumb-icon" viewBox="0 0 64 64"><use href="#icon-squiggle"/></svg></div>
+       <span class="tag">Math</span>
+       <h2>One Line, One Triangle</h2>
+       <p>A single line makes 6,561 turns without ever crossing itself, and slowly turns into a Sierpiński triangle.</p>
        <span class="play">Play</span>
      </a>
 

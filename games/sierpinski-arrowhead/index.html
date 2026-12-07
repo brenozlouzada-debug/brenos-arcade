@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One line, 6,561 turns, never crosses itself. Then a triangle</title>
+  <style>
+    :root {
+      --bg-center: #2a2550;
+      --bg-edge: #0e0c1f;
+      --ink-white: #ffffff;
+      --ink-lavender: #c9b8ff;
+      --line-core: #e8e6ff;
+      --panel-bg: rgba(14, 12, 31, 0.72);
+      --panel-border: rgba(201, 184, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #070611;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--ink-white);
+      user-select: none;
+    }
+
+    .short-frame {
+      position: relative;
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      background: radial-gradient(circle at 50% 48%, var(--bg-center) 0%, var(--bg-edge) 100%);
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .vignette {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, transparent 54%, rgba(6, 5, 14, 0.68) 100%);
+      z-index: 1;
+    }
+
+    .fade-overlay {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: #090714;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 4;
+    }
+
+    .caption-layer {
+      pointer-events: none;
+      position: absolute;
+      top: 7%;
+      left: 6%;
+      right: 6%;
+      text-align: center;
+      z-index: 2;
+      min-height: 5.2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .caption-box {
+      position: absolute;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      text-shadow: 0 4px 20px rgba(8, 6, 20, 0.9), 0 0 28px rgba(201, 184, 255, 0.22);
+    }
+
+    .caption-box.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .caption-line-1,
+    .caption-line-2 {
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.14;
+      font-size: clamp(1.15rem, 4.3vw, 1.85rem);
+    }
+
+    .caption-line-1 {
+      color: var(--ink-white);
+    }
+
+    .caption-line-2 {
+      color: var(--ink-lavender);
+    }
+
+    .counter-layer {
+      pointer-events: none;
+      position: absolute;
+      bottom: 12.5%;
+      left: 6%;
+      right: 6%;
+      text-align: center;
+      z-index: 2;
+      text-shadow: 0 4px 22px rgba(8, 6, 20, 0.9), 0 0 24px rgba(232, 230, 255, 0.28);
+    }
+
+    .counter-value {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(2.3rem, 9.5vw, 4.1rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--ink-white);
+    }
+
+    .counter-label {
+      margin-top: 0.28rem;
+      font-size: clamp(0.85rem, 2.8vw, 1.08rem);
+      font-weight: 500;
+      color: rgba(232, 230, 255, 0.82);
+      letter-spacing: 0.02em;
+    }
+
+    .controls {
+      position: absolute;
+      bottom: 2.2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94%, 460px);
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 5;
+      font-size: 0.76rem;
+    }
+
+    .btn {
+      background: rgba(201, 184, 255, 0.14);
+      color: var(--ink-white);
+      border: 1px solid rgba(201, 184, 255, 0.3);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(201, 184, 255, 0.26);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      color: rgba(232, 230, 255, 0.85);
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ink-lavender);
+      cursor: pointer;
+      height: 14px;
+    }
+  </style>
+</head>
+<body>
+<a href="../../index.html" title="Back to Arcade" style="position:fixed;top:10px;left:10px;z-index:2147483647;display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:rgba(0,0,0,0.6);color:#fff;font:14px/1 system-ui,-apple-system,sans-serif;border-radius:50%;text-decoration:none;opacity:0.4;transition:opacity .15s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.4">&larr;</a>
+  <div class="short-frame" id="frame">
+    <canvas id="canvas"></canvas>
+    <div class="vignette"></div>
+
+    <div class="caption-layer" aria-live="polite">
+      <div class="caption-box active" id="cap-0">
+        <div class="caption-line-1">ONE PEN. AT EVERY CORNER</div>
+        <div class="caption-line-2">IT TURNS 60° LEFT OR RIGHT.</div>
+      </div>
+      <div class="caption-box" id="cap-1">
+        <div class="caption-line-1">THE TURNS COME FROM ONE</div>
+        <div class="caption-line-2">REWRITE RULE, USED 8 TIMES.</div>
+      </div>
+      <div class="caption-box" id="cap-2">
+        <div class="caption-line-1">SIERPINSKI'S TRIANGLE,</div>
+        <div class="caption-line-2">FROM ONE UNBROKEN LINE.</div>
+      </div>
+      <div class="caption-box" id="cap-3">
+        <div class="caption-line-1">ZOOM IN ANYWHERE:</div>
+        <div class="caption-line-2">SMALLER TRIANGLES, FOREVER.</div>
+      </div>
+    </div>
+
+    <div class="counter-layer">
+      <div class="counter-value" id="counterValue">0</div>
+      <div class="counter-label">straight lines, one pen</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="playPauseBtn" type="button">Pause</button>
+      <button class="btn" id="restartBtn" type="button">Restart</button>
+      <div class="slider-group">
+        <div class="slider-label"><span>Speed</span><span id="speedReadout">150/s</span></div>
+        <input id="speedSlider" type="range" min="0" max="1000" step="1" value="626" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>Order</span><span id="iterReadout">8</span></div>
+        <input id="iterSlider" type="range" min="1" max="8" step="1" value="8" />
+      </div>
+    </div>
+
+    <div class="fade-overlay" id="fadeOverlay"></div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const frame = document.getElementById("frame");
+
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const speedSlider = document.getElementById("speedSlider");
+      const iterSlider = document.getElementById("iterSlider");
+      const speedReadout = document.getElementById("speedReadout");
+      const iterReadout = document.getElementById("iterReadout");
+      const counterValue = document.getElementById("counterValue");
+      const fadeOverlay = document.getElementById("fadeOverlay");
+      const captionBoxes = [
+        document.getElementById("cap-0"),
+        document.getElementById("cap-1"),
+        document.getElementById("cap-2"),
+        document.getElementById("cap-3")
+      ];
+
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let prefersReducedMotion = reducedMotionQuery.matches;
+
+      // Drawing runs at a steady, user-set rate; scenes 3 and 4 are timed in seconds
+      const MIN_SEG_PER_SEC = 1;
+      const MAX_SEG_PER_SEC = 3000;
+      const DEFAULT_SEG_PER_SEC = 150;
+      const SCENE3_DUR = 4.0;
+      const SCENE4_DUR = 5.0;
+      const AFTER_DUR = SCENE3_DUR + SCENE4_DUR;
+
+      let order = 8;
+      let segmentsPerSec = DEFAULT_SEG_PER_SEC;
+      let isPlaying = true;
+      let drawnFloat = 0;
+      let afterTime = 0;
+      let lastFrameTime = null;
+
+      // Curve data
+      let points = [];       // Normalized world points in equilateral triangle
+      let totalSegments = 0; // 3^order
+      let builtCount = 0;    // How many segments are baked into cachedPath
+      let cachedPath = new Path2D();
+      let zoomTargetPoint = { x: 0, y: 0 };
+
+      let cssWidth = 540;
+      let cssHeight = 960;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = frame.getBoundingClientRect();
+        cssWidth = Math.max(1, rect.width);
+        cssHeight = Math.max(1, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+      }
+
+      // Generate L-system string: Axiom A, A -> B-A-B, B -> A+B+A
+      function generateLSystem(n) {
+        let seq = "A";
+        for (let i = 0; i < n; i++) {
+          let next = "";
+          for (let j = 0; j < seq.length; j++) {
+            const ch = seq[j];
+            if (ch === "A") next += "B-A-B";
+            else if (ch === "B") next += "A+B+A";
+            else next += ch;
+          }
+          seq = next;
+        }
+        return seq;
+      }
+
+      // Walk L-system and normalize so triangle fills ~85% of width, centered vertically
+      function buildCurve(n) {
+        const seq = generateLSystem(n);
+        // For even order, Sierpinski arrowhead curve has net turn of 0 deg,
+        // starting heading 0 rad (pointing right) or -pi/2 (up).
+        // Let's orient so that when order is even, the overall triangle points cleanly upward.
+        // In standard arrowhead curve: even order -> net rotation 0; odd order -> net rotation 60 deg.
+        // We compute raw points, find bounding box, and scale uniformly to fit 85% width.
+        let heading = (n % 2 === 0) ? 0 : -Math.PI / 2;
+        const stepAngle = Math.PI / 3; // 60 degrees
+
+        let x = 0;
+        let y = 0;
+        const raw = [{ x, y }];
+
+        for (let i = 0; i < seq.length; i++) {
+          const ch = seq[i];
+          if (ch === "A" || ch === "B") {
+            x += Math.cos(heading);
+            y += Math.sin(heading);
+            raw.push({ x, y });
+          } else if (ch === "+") {
+            heading -= stepAngle; // turn left 60 deg (screen y goes down)
+          } else if (ch === "-") {
+            heading += stepAngle; // turn right 60 deg
+          }
+        }
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of raw) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+
+        const spanX = Math.max(maxX - minX, 1e-6);
+        const spanY = Math.max(maxY - minY, 1e-6);
+        const cx = (minX + maxX) * 0.5;
+        const cy = (minY + maxY) * 0.5;
+
+        // Normalize so that triangle width spans ~0.85 (in canvas width units)
+        const targetSpan = 0.85;
+        const scale = targetSpan / Math.max(spanX, spanY * 0.9);
+
+        points = raw.map(p => ({
+          x: (p.x - cx) * scale,
+          y: (p.y - cy) * scale
+        }));
+
+        totalSegments = Math.max(0, points.length - 1);
+        pickRandomSubTriangleTarget();
+        resetCachedPath();
+      }
+
+      function pickRandomSubTriangleTarget() {
+        if (points.length < 4) {
+          zoomTargetPoint = { x: 0, y: 0 };
+          return;
+        }
+        // Pick an interior/mid-curve vertex so zooming in shows rich self-similar sub-triangles
+        const startIdx = Math.floor(points.length * 0.18);
+        const endIdx = Math.floor(points.length * 0.82);
+        const idx = startIdx + Math.floor(Math.random() * Math.max(1, endIdx - startIdx));
+        zoomTargetPoint = { x: points[idx].x, y: points[idx].y };
+      }
+
+      function resetCachedPath() {
+        cachedPath = new Path2D();
+        builtCount = 0;
+      }
+
+      // Rebuild Path2D incrementally only when new segments are added
+      function syncPathToSegmentCount(targetSegs) {
+        const clamped = Math.max(0, Math.min(totalSegments, Math.floor(targetSegs)));
+        if (clamped < builtCount) {
+          resetCachedPath();
+        }
+        if (clamped > builtCount && points.length > 1) {
+          if (builtCount === 0) {
+            cachedPath.moveTo(points[0].x, points[0].y);
+          }
+          for (let i = builtCount + 1; i <= clamped; i++) {
+            cachedPath.lineTo(points[i].x, points[i].y);
+          }
+          builtCount = clamped;
+        }
+        return clamped;
+      }
+
+      function smoothstep(edge0, edge1, x) {
+        const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function easeInOutCubic(t) {
+        const c = Math.max(0, Math.min(1, t));
+        return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2;
+      }
+
+      function setActiveCaption(index) {
+        for (let i = 0; i < captionBoxes.length; i++) {
+          if (i === index) captionBoxes[i].classList.add("active");
+          else captionBoxes[i].classList.remove("active");
+        }
+      }
+
+      function updateCounterDisplay(count) {
+        counterValue.textContent = Math.max(0, Math.floor(count)).toLocaleString("en-US");
+      }
+
+      function restartAnimation() {
+        drawnFloat = 0;
+        afterTime = 0;
+        pickRandomSubTriangleTarget();
+        resetCachedPath();
+        fadeOverlay.style.opacity = "0";
+      }
+
+      function render(now) {
+        if (lastFrameTime === null) lastFrameTime = now;
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        const baseScale = cssWidth;
+        let camX = 0;
+        let camY = 0;
+        let camScale = baseScale;
+        let lineThinningFactor = 1.0;
+        let pulseBoost = 1.0;
+
+        if (prefersReducedMotion) {
+          drawnFloat = totalSegments;
+          afterTime = 0;
+          camX = 0;
+          camY = 0;
+          camScale = baseScale;
+          setActiveCaption(2);
+          fadeOverlay.style.opacity = "0";
+        } else {
+          if (isPlaying) {
+            if (drawnFloat < totalSegments) {
+              drawnFloat = Math.min(totalSegments, drawnFloat + segmentsPerSec * dt);
+            } else {
+              afterTime += dt;
+              if (afterTime >= AFTER_DUR) {
+                drawnFloat = 0;
+                afterTime = 0;
+                pickRandomSubTriangleTarget();
+                resetCachedPath();
+                fadeOverlay.style.opacity = "0";
+              }
+            }
+          }
+
+          if (drawnFloat >= totalSegments && afterTime > AFTER_DUR - 0.55) {
+            const fadeT = (afterTime - (AFTER_DUR - 0.55)) / 0.55;
+            fadeOverlay.style.opacity = String(Math.min(1, Math.max(0, fadeT)));
+          } else if (afterTime < AFTER_DUR - 0.55) {
+            fadeOverlay.style.opacity = "0";
+          }
+
+          if (drawnFloat < totalSegments) {
+            const p = totalSegments > 0 ? Math.min(1, Math.max(0, drawnFloat / totalSegments)) : 0;
+            setActiveCaption(p < 0.012 ? 0 : 1);
+
+            const idx = Math.min(points.length - 1, Math.floor(drawnFloat));
+            const frac = drawnFloat - idx;
+            const p0 = points[idx] || { x: 0, y: 0 };
+            const p1 = points[Math.min(points.length - 1, idx + 1)] || p0;
+            const penX = p0.x + (p1.x - p0.x) * frac;
+            const penY = p0.y + (p1.y - p0.y) * frac;
+
+            const zoomEase = easeInOutCubic(p);
+            const currentZoomMult = 14.0 * Math.pow(1 / 14.0, zoomEase);
+            camScale = baseScale * currentZoomMult;
+
+            camX = penX * (1 - zoomEase);
+            camY = penY * (1 - zoomEase);
+
+            const maxDx = (0.35 * cssWidth) / camScale;
+            const maxDy = (0.35 * cssHeight) / camScale;
+            camX = Math.min(penX + maxDx, Math.max(penX - maxDx, camX));
+            camY = Math.min(penY + maxDy, Math.max(penY - maxDy, camY));
+          } else if (afterTime < SCENE3_DUR) {
+            setActiveCaption(2);
+            drawnFloat = totalSegments;
+            const t = afterTime / SCENE3_DUR;
+            camX = 0;
+            camY = 0;
+            camScale = baseScale;
+            pulseBoost = 1.0 + 0.25 * Math.sin(t * Math.PI * 3);
+          } else {
+            setActiveCaption(3);
+            drawnFloat = totalSegments;
+            const t = Math.min(1, Math.max(0, (afterTime - SCENE3_DUR) / SCENE4_DUR));
+            const zoomIn = easeInOutCubic(smoothstep(0.05, 0.85, t));
+            const targetZoom = 11.5;
+            camScale = baseScale * (1 + (targetZoom - 1) * zoomIn);
+            camX = zoomTargetPoint.x * zoomIn;
+            camY = zoomTargetPoint.y * zoomIn;
+            lineThinningFactor = 1 - 0.55 * zoomIn;
+          }
+        }
+
+        const completedCount = syncPathToSegmentCount(drawnFloat);
+        updateCounterDisplay(completedCount);
+
+        // Compute current pen position for active partial segment
+        const curIdx = Math.min(points.length - 1, Math.floor(drawnFloat));
+        const curFrac = drawnFloat - curIdx;
+        const ptA = points[curIdx] || { x: 0, y: 0 };
+        const ptB = points[Math.min(points.length - 1, curIdx + 1)] || ptA;
+        const tipX = ptA.x + (ptB.x - ptA.x) * curFrac;
+        const tipY = ptA.y + (ptB.y - ptA.y) * curFrac;
+
+        // Clear canvas in device pixels
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Apply DPR + camera transform (center x, y and scale)
+        const screenCenterX = cssWidth * 0.5;
+        const screenCenterY = cssHeight * 0.51;
+        ctx.setTransform(
+          dpr * camScale,
+          0,
+          0,
+          dpr * camScale,
+          dpr * (screenCenterX - camX * camScale),
+          dpr * (screenCenterY - camY * camScale)
+        );
+
+        // Keep line width ~3px on screen by dividing by camera scale
+        const screenLineWidth = Math.max(0.8, 3.0 * lineThinningFactor);
+        const worldLineWidth = screenLineWidth / camScale;
+
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        // Pass 1: wide soft glow with low alpha
+        ctx.save();
+        ctx.strokeStyle = `rgba(210, 200, 255, ${0.28 * pulseBoost})`;
+        ctx.lineWidth = worldLineWidth * 2.4;
+        ctx.shadowColor = "rgba(180, 160, 255, 0.85)";
+        ctx.shadowBlur = (18 * pulseBoost) / camScale;
+
+        if (completedCount > 0) {
+          ctx.stroke(cachedPath);
+        }
+        if (!prefersReducedMotion && drawnFloat < totalSegments && curFrac > 0.001) {
+          ctx.beginPath();
+          ctx.moveTo(ptA.x, ptA.y);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Pass 2: thin bright near-white core
+        ctx.save();
+        ctx.strokeStyle = "#e8e6ff";
+        ctx.lineWidth = worldLineWidth;
+        ctx.shadowColor = "rgba(232, 230, 255, 0.45)";
+        ctx.shadowBlur = 4 / camScale;
+
+        if (completedCount > 0) {
+          ctx.stroke(cachedPath);
+        }
+        if (!prefersReducedMotion && drawnFloat < totalSegments && curFrac > 0.001) {
+          ctx.beginPath();
+          ctx.moveTo(ptA.x, ptA.y);
+          ctx.lineTo(tipX, tipY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Draw glowing pen tip while actively drawing (Scenes 1 & 2)
+        if (!prefersReducedMotion && drawnFloat < totalSegments && points.length > 0) {
+          const tipRadius = (4.8 * lineThinningFactor) / camScale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(tipX, tipY, tipRadius, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "#ffffff";
+          ctx.shadowBlur = 24 / camScale;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // Event listeners
+      playPauseBtn.addEventListener("click", () => {
+        isPlaying = !isPlaying;
+        playPauseBtn.textContent = isPlaying ? "Pause" : "Play";
+      });
+
+      restartBtn.addEventListener("click", () => {
+        restartAnimation();
+        if (!isPlaying) {
+          isPlaying = true;
+          playPauseBtn.textContent = "Pause";
+        }
+      });
+
+      function sliderToSegmentsPerSec(rawVal) {
+        const min = parseFloat(speedSlider.min);
+        const max = parseFloat(speedSlider.max);
+        const t = Math.min(1, Math.max(0, (rawVal - min) / (max - min)));
+        return MIN_SEG_PER_SEC * Math.pow(MAX_SEG_PER_SEC / MIN_SEG_PER_SEC, t);
+      }
+
+      function segmentsPerSecToSlider(rate) {
+        const min = parseFloat(speedSlider.min);
+        const max = parseFloat(speedSlider.max);
+        const t = Math.log(rate / MIN_SEG_PER_SEC) / Math.log(MAX_SEG_PER_SEC / MIN_SEG_PER_SEC);
+        return String(Math.round(min + t * (max - min)));
+      }
+
+      function formatSpeedReadout(rate) {
+        if (rate >= 1000) {
+          return `${(rate / 1000).toFixed(1)}k/s`;
+        }
+        return `${Math.round(rate)}/s`;
+      }
+
+      function syncSpeedSlider(rate) {
+        segmentsPerSec = rate;
+        speedSlider.value = segmentsPerSecToSlider(rate);
+        speedReadout.textContent = formatSpeedReadout(rate);
+      }
+
+      speedSlider.addEventListener("input", (e) => {
+        segmentsPerSec = sliderToSegmentsPerSec(parseFloat(e.target.value));
+        speedReadout.textContent = formatSpeedReadout(segmentsPerSec);
+      });
+
+      syncSpeedSlider(DEFAULT_SEG_PER_SEC);
+
+      iterSlider.addEventListener("input", (e) => {
+        order = parseInt(e.target.value, 10);
+        iterReadout.textContent = String(order);
+        buildCurve(order);
+        restartAnimation();
+      });
+
+      reducedMotionQuery.addEventListener("change", (e) => {
+        prefersReducedMotion = e.matches;
+        if (prefersReducedMotion) {
+          fadeOverlay.style.opacity = "0";
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // Initialize
+      resizeCanvas();
+      buildCurve(order);
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

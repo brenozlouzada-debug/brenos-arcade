@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Infinite 3D Sierpiński Zoom</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #020617; user-select: none; touch-action: none; }
+    canvas { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; }
+    #c { cursor: grab; }
+    #c:active { cursor: grabbing; }
+    .hud {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 10; max-width: 95vw;
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+    button {
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px;
+      padding: 6px 11px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      background: #1e293b; color: #f8fafc;
+    }
+    button.active { outline: 2px solid #ffffff; outline-offset: 1px; }
+    button.on { background: var(--accent, #22d3ee); color: #020617; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: #f1f5f9; font-size: 0.8rem; font-weight: 600; }
+    input[type="range"] { width: 145px; accent-color: var(--accent, #22d3ee); cursor: pointer; }
+    #speedVal { min-width: 78px; }
+    select {
+      border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 6px 8px;
+      font-size: 0.85rem; font-weight: 600; background: #1e293b; color: #f8fafc; cursor: pointer; min-width: 210px;
+    }
+    .hint {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      color: #cbd5e1; font-size: 0.75rem; background: rgba(15, 23, 42, 0.85);
+      padding: 6px 12px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.12);
+      pointer-events: none; text-align: center; max-width: 95vw; z-index: 10;
+    }
+    #menuBtn { display: none; position: fixed; top: 14px; right: 14px; z-index: 11; font-size: 1rem; }
+    body.clean .hud, body.clean .hint { display: none; }
+    body.clean #menuBtn { display: block; }
+    #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity 0.35s; z-index: 20; }
+    #error {
+      display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
+      color: #f1f5f9; font-size: 1rem; text-align: center; padding: 20px;
+    }
+  </style>
+</head>
+<body>
+<a href="../../index.html" title="Back to Arcade" style="position:fixed;top:10px;left:10px;z-index:2147483647;display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:rgba(0,0,0,0.6);color:#fff;font:14px/1 system-ui,-apple-system,sans-serif;border-radius:50%;text-decoration:none;opacity:0.4;transition:opacity .15s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.4">&larr;</a>
+  <canvas id="stars"></canvas>
+  <canvas id="c"></canvas>
+
+  <div class="hud">
+    <div class="row" id="presets"></div>
+    <div class="controls">
+      <label for="speedSlider">Zoom Speed</label>
+      <input id="speedSlider" type="range" min="-1.5" max="1.5" step="0.05" value="0.45" />
+      <span id="speedVal">0.45x in</span>
+      <button id="resetBtn">Reset View</button>
+    </div>
+    <div class="row" id="shapeRow">
+      <button id="prevShape" title="Previous shape">◀</button>
+      <select id="shapeSelect" title="Pick a shape"></select>
+      <button id="nextShape" title="Next shape">▶</button>
+      <span id="shapeCount" style="color:#cbd5e1;font-size:0.75rem;"></span>
+    </div>
+    <div class="row">
+      <button id="rainbowBtn">🌈 Rainbow</button>
+      <button id="musicBtn">🎵 Music</button>
+      <button id="tumbleBtn">🌀 Tumble</button>
+      <button id="pauseBtn">⏸ Pause</button>
+      <button id="snapBtn">📸 Snapshot</button>
+      <button id="fullBtn">⛶ Fullscreen</button>
+      <button id="hideBtn">🙈 Hide Menu</button>
+    </div>
+  </div>
+
+  <button id="menuBtn" title="Show menu">☰</button>
+  <div id="flash"></div>
+  <div id="error">Sorry, your browser doesn't support WebGL 2, which this page needs.</div>
+  <div class="hint">
+    Drag to spin • Scroll to zoom • Double-click to reset<br />
+    Keys: Space pause · R rainbow · P / O next / previous shape · M music · T tumble · S snapshot · F fullscreen · H hide menu · arrows spin
+  </div>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      // =====================================================================
+      // Themes
+      // =====================================================================
+      var themes = [
+        { name: "Classic Monochrome", bg: "#09090b", rgb: [244, 244, 245], text: "#fafafa", btnBg: "#27272a", accent: "#f4f4f5" },
+        { name: "Cyan Neon",          bg: "#020617", rgb: [34, 211, 238],  text: "#ecfeff", btnBg: "#0f172a", accent: "#22d3ee" },
+        { name: "Sunset Gold",        bg: "#1c0a00", rgb: [251, 191, 36],  text: "#fef3c7", btnBg: "#451a03", accent: "#fbbf24" },
+        { name: "Emerald Matrix",     bg: "#021208", rgb: [52, 211, 153],  text: "#d1fae5", btnBg: "#064e3b", accent: "#34d399" },
+        { name: "Royal Violet",       bg: "#0f0720", rgb: [192, 132, 252], text: "#f3e8ff", btnBg: "#2e1065", accent: "#c084fc" }
+      ];
+
+      var currentTheme = themes[1];
+      var presetsEl = document.getElementById("presets");
+
+      function hexToRgb(hex) {
+        var n = parseInt(hex.slice(1), 16);
+        return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+      }
+
+      function applyTheme(t) {
+        currentTheme = t;
+        document.body.style.background = t.bg;
+        document.documentElement.style.setProperty("--accent", t.accent);
+      }
+
+      themes.forEach(function (t) {
+        var btn = document.createElement("button");
+        btn.textContent = t.name;
+        btn.style.background = t.btnBg;
+        btn.style.color = t.text;
+        if (t === currentTheme) btn.classList.add("active");
+        btn.onclick = function () {
+          applyTheme(t);
+          presetsEl.querySelectorAll("button").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+        };
+        presetsEl.appendChild(btn);
+      });
+      applyTheme(currentTheme);
+
+      // =====================================================================
+      // Controls and fun switches
+      // =====================================================================
+      var speedSlider = document.getElementById("speedSlider");
+      var speedVal = document.getElementById("speedVal");
+      var speed = parseFloat(speedSlider.value);
+      function showSpeed() {
+        speedVal.textContent = speed === 0 ? "stopped" :
+          Math.abs(speed).toFixed(2) + "x " + (speed > 0 ? "in" : "out");
+      }
+      speedSlider.oninput = function () { speed = parseFloat(speedSlider.value); showSpeed(); };
+      showSpeed();
+
+      var rainbow = false, tumble = false, paused = false, musicOn = false;
+      var shapeIndex = 0;
+      var snapshotWanted = false;
+
+      function toggle(btn, on) { btn.classList.toggle("on", on); }
+
+      var rainbowBtn = document.getElementById("rainbowBtn");
+      var musicBtn = document.getElementById("musicBtn");
+      var tumbleBtn = document.getElementById("tumbleBtn");
+      var pauseBtn = document.getElementById("pauseBtn");
+
+      function toggleRainbow() { rainbow = !rainbow; toggle(rainbowBtn, rainbow); }
+      function toggleTumble() { tumble = !tumble; toggle(tumbleBtn, tumble); }
+      function togglePause() {
+        paused = !paused;
+        toggle(pauseBtn, paused);
+        pauseBtn.textContent = paused ? "▶ Play" : "⏸ Pause";
+      }
+      var shapeSelect = document.getElementById("shapeSelect");
+      function pickShape(i) {
+        shapeIndex = i;
+        shapeSelect.value = String(i);
+        document.getElementById("shapeCount").textContent = (i + 1) + " / " + shapes.length;
+      }
+      function nextShape() { pickShape((shapeIndex + 1) % shapes.length); }
+      function prevShape() { pickShape((shapeIndex - 1 + shapes.length) % shapes.length); }
+      shapeSelect.onchange = function () { pickShape(parseInt(shapeSelect.value, 10)); shapeSelect.blur(); };
+      document.getElementById("nextShape").onclick = nextShape;
+      document.getElementById("prevShape").onclick = prevShape;
+      function toggleMusic() {
+        musicOn = !musicOn;
+        toggle(musicBtn, musicOn);
+        setMusic(musicOn);
+      }
+      function snapshot() { snapshotWanted = true; }
+      function toggleFullscreen() {
+        var el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else if (el.requestFullscreen) {
+          el.requestFullscreen();
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
+      }
+      function toggleMenu() { document.body.classList.toggle("clean"); }
+
+      rainbowBtn.onclick = toggleRainbow;
+      musicBtn.onclick = toggleMusic;
+      tumbleBtn.onclick = toggleTumble;
+      pauseBtn.onclick = togglePause;
+      document.getElementById("snapBtn").onclick = snapshot;
+      document.getElementById("fullBtn").onclick = toggleFullscreen;
+      document.getElementById("hideBtn").onclick = toggleMenu;
+      document.getElementById("menuBtn").onclick = toggleMenu;
+
+      // =====================================================================
+      // Music: a "Shepard tone" -- a sound that seems to rise forever,
+      // just like the zoom. It goes up one octave every time the zoom doubles.
+      // =====================================================================
+      var audio = null;
+      var OCTAVES = 9, BASE_FREQ = 27.5;
+
+      function startAudio() {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        var ac = new AC();
+        var master = ac.createGain();
+        master.gain.value = 0;
+        var filter = ac.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 2400;
+        var delay = ac.createDelay();
+        delay.delayTime.value = 0.33;
+        var feedback = ac.createGain();
+        feedback.gain.value = 0.35;
+        var wet = ac.createGain();
+        wet.gain.value = 0.35;
+
+        master.connect(filter);
+        filter.connect(ac.destination);
+        filter.connect(delay);
+        delay.connect(feedback);
+        feedback.connect(delay);
+        delay.connect(wet);
+        wet.connect(ac.destination);
+
+        var voices = [];
+        [{ mult: 1, amp: 1 }, { mult: 1.5, amp: 0.4 }].forEach(function (layer) {
+          for (var i = 0; i < OCTAVES; i++) {
+            var osc = ac.createOscillator();
+            osc.type = "sine";
+            var g = ac.createGain();
+            g.gain.value = 0;
+            osc.connect(g);
+            g.connect(master);
+            osc.start();
+            voices.push({ osc: osc, gain: g, index: i, mult: layer.mult, amp: layer.amp });
+          }
+        });
+        return { ac: ac, master: master, voices: voices };
+      }
+
+      function setMusic(on) {
+        if (on && !audio) audio = startAudio();
+        if (!audio) return;
+        if (on) audio.ac.resume();
+        audio.master.gain.setTargetAtTime(on ? 0.5 : 0, audio.ac.currentTime, on ? 0.4 : 0.15);
+      }
+
+      function updateMusic(zoom) {
+        if (!audio || !musicOn) return;
+        var t = audio.ac.currentTime;
+        audio.voices.forEach(function (v) {
+          var o = ((v.index + zoom) % OCTAVES + OCTAVES) % OCTAVES;   // which octave this voice is in now
+          var f = BASE_FREQ * Math.pow(2, o) * v.mult;
+          var bell = Math.exp(-Math.pow(o - OCTAVES / 2, 2) / (2 * 1.5 * 1.5));
+          var edge = Math.sin(Math.PI * o / OCTAVES);                 // silent at the very top and bottom
+          v.osc.frequency.setValueAtTime(f, t);
+          v.gain.gain.setTargetAtTime(0.22 * v.amp * bell * edge, t, 0.05);
+        });
+      }
+
+      // =====================================================================
+      // WebGL setup
+      // =====================================================================
+      var canvas = document.getElementById("c");
+      var gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
+      if (!gl) {
+        canvas.style.display = "none";
+        document.getElementById("error").style.display = "flex";
+        return;
+      }
+
+      var vsSource =
+        "#version 300 es\n" +
+        "layout(location=0) in vec3 aA;\n" +
+        "layout(location=1) in vec3 aB;\n" +
+        "layout(location=2) in vec3 aC;\n" +
+        "layout(location=3) in vec3 aNorm;\n" +
+        "layout(location=4) in vec4 aInst;\n" +    // xyz = tip (camera space), w = size
+        "layout(location=5) in float aMorph;\n" +  // 0 = smallest bits still solid, 1 = fully split
+        "uniform float uK;\n" +
+        "uniform mat3 uRot;\n" +
+        "uniform mat4 uProj;\n" +
+        "uniform vec3 uTop;\n" +
+        "uniform float uHueShift;\n" +
+        "uniform vec3 uAxis;\n" +
+        "out vec3 vNorm;\n" +
+        "out float vDist;\n" +
+        "out float vHue;\n" +
+        "void main() {\n" +
+        // the smallest bits slide apart and shrink smoothly, so you never see detail pop in
+        "  vec3 local = aA + aMorph * aB + (1.0 - (1.0 - uK) * aMorph) * aC;\n" +
+        "  vec3 p = aInst.xyz + aInst.w * (uRot * local);\n" +
+        "  vNorm = uRot * aNorm;\n" +
+        "  vDist = length(p);\n" +
+        // rainbow stripes by how far below the tip a piece is: half a rainbow each time you zoom 2x
+        "  float below = -dot(p - uTop, uAxis);\n" +
+        "  vHue = 0.5 * log2(max(below, 1e-4)) + uHueShift;\n" +
+        "  gl_Position = uProj * vec4(p, 1.0);\n" +
+        "}\n";
+
+      var fsSource =
+        "#version 300 es\n" +
+        "precision highp float;\n" +
+        "in vec3 vNorm;\n" +
+        "in float vDist;\n" +
+        "in float vHue;\n" +
+        "uniform vec3 uColor;\n" +
+        "uniform vec2 uFog;\n" +
+        "uniform float uRainbow;\n" +
+        "out vec4 outColor;\n" +
+        "vec3 hue(float h) {\n" +
+        "  return clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);\n" +
+        "}\n" +
+        "void main() {\n" +
+        "  vec3 n = normalize(vNorm);\n" +
+        "  float key  = max(dot(n, normalize(vec3(-0.75, 0.45, 0.50))), 0.0);\n" +
+        "  float fill = max(dot(n, normalize(vec3(0.80, -0.10, 0.30))), 0.0);\n" +
+        "  float shade = 0.14 + 0.95 * key + 0.22 * fill;\n" +
+        "  vec3 base = mix(uColor, mix(vec3(1.0), hue(fract(vHue)), 0.85), uRainbow);\n" +
+        "  vec3 c = base * shade;\n" +
+        "  float a = 1.0 - smoothstep(uFog.x, uFog.y, vDist);\n" +   // fade into the stars far away
+        "  outColor = vec4(c * a, a);\n" +
+        "}\n";
+
+      function compile(type, src) {
+        var s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+        return s;
+      }
+      var prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      gl.useProgram(prog);
+
+      var uRot = gl.getUniformLocation(prog, "uRot");
+      var uProj = gl.getUniformLocation(prog, "uProj");
+      var uTop = gl.getUniformLocation(prog, "uTop");
+      var uHueShift = gl.getUniformLocation(prog, "uHueShift");
+      var uAxis = gl.getUniformLocation(prog, "uAxis");
+      var uColor = gl.getUniformLocation(prog, "uColor");
+      var uFog = gl.getUniformLocation(prog, "uFog");
+      var uRainbow = gl.getUniformLocation(prog, "uRainbow");
+      var uK = gl.getUniformLocation(prog, "uK");
+
+      // =====================================================================
+      // Shapes. Each one has its tip at (0,0,0) and hangs down from it.
+      // A piece is made of smaller copies of itself ("kids"). One kid always sits
+      // right at the tip, so zooming into the tip always looks exactly the same.
+      //   corners: the shape's corners      faces: lists of corners
+      //   kids:    where each kid's tip goes  k: how big a kid is (1/2 or 1/3)
+      //   depth:   how many levels of detail are baked into each small piece
+      // =====================================================================
+      function scaled(list, f) { return list.map(function (c) { return [c[0] * f, c[1] * f, c[2] * f]; }); }
+
+      var TH = Math.sqrt(2 / 3), TR = 1 / Math.sqrt(3);
+      var tetraCorners = [[0, 0, 0], [0, -TH, TR], [-0.5, -TH, -TR / 2], [0.5, -TH, -TR / 2]];
+
+      var PH = Math.sqrt(0.5);
+      var pyrCorners = [[0, 0, 0], [-0.5, -PH, -0.5], [0.5, -PH, -0.5], [0.5, -PH, 0.5], [-0.5, -PH, 0.5]];
+
+      var octCorners = [[0, 0, 0], [0.5, -0.5, 0], [0, -0.5, 0.5], [-0.5, -0.5, 0], [0, -0.5, -0.5], [0, -1, 0]];
+
+      // a cube standing on one corner (its long diagonal points straight down)
+      var CUBE = 0.58;
+      function standCube(v) {
+        var x = v[0] * CUBE, y = v[1] * CUBE, z = v[2] * CUBE;
+        return [(x - y) / Math.SQRT2, -(x + y + z) / Math.sqrt(3), (x + y - 2 * z) / Math.sqrt(6)];
+      }
+      var cubeCorners = [];
+      for (var ci = 0; ci < 2; ci++) for (var cj = 0; cj < 2; cj++) for (var cl = 0; cl < 2; cl++) cubeCorners.push(standCube([ci, cj, cl]));
+      var cubeFaces = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+      var mengerKids = [], dustKids = [];
+      for (var ki = 0; ki < 3; ki++) for (var kj = 0; kj < 3; kj++) for (var kl = 0; kl < 3; kl++) {
+        var middles = (ki === 1) + (kj === 1) + (kl === 1);
+        if (middles < 2) mengerKids.push(standCube([ki / 3, kj / 3, kl / 3]));
+        if (middles === 0 && ki !== 1 && kj !== 1 && kl !== 1) dustKids.push(standCube([ki / 3, kj / 3, kl / 3]));
+      }
+
+      // tools for the shapes below: find the faces of any rounded-out shape,
+      // and stand a shape on one corner with that corner pointing up
+      function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+      function norm(a) { var l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+
+      function findFaces(P) {
+        var faces = [], seen = {};
+        for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) for (var l = j + 1; l < P.length; l++) {
+          var n = cross(sub(P[j], P[i]), sub(P[l], P[i]));
+          if (Math.hypot(n[0], n[1], n[2]) < 1e-9) continue;
+          n = norm(n);
+          var d = dot(n, P[i]), above = 0, below = 0, on = [];
+          for (var m = 0; m < P.length; m++) {
+            var sd = dot(n, P[m]) - d;
+            if (sd > 1e-6) above++; else if (sd < -1e-6) below++; else on.push(m);
+          }
+          if (above && below) continue;
+          var key = on.slice().sort(function (a, b) { return a - b; }).join(",");
+          if (seen[key]) continue;
+          seen[key] = true;
+          var c = [0, 0, 0];
+          on.forEach(function (m) { c[0] += P[m][0] / on.length; c[1] += P[m][1] / on.length; c[2] += P[m][2] / on.length; });
+          var u = norm(sub(P[on[0]], c)), w = cross(n, u);
+          on.sort(function (a, b) {
+            var da = sub(P[a], c), db = sub(P[b], c);
+            return Math.atan2(dot(da, w), dot(da, u)) - Math.atan2(dot(db, w), dot(db, u));
+          });
+          faces.push(on);
+        }
+        return faces;
+      }
+
+      // "middle" (optional) lists which corners to average for the shape's middle
+      function standOnCorner(P, height, middle) {
+        var c = [0, 0, 0], M2 = middle ? middle.map(function (i) { return P[i]; }) : P;
+        M2.forEach(function (p) { c[0] += p[0] / M2.length; c[1] += p[1] / M2.length; c[2] += p[2] / M2.length; });
+        var dir = norm(sub(P[0], c)), up = [0, 1, 0];
+        var axis = cross(dir, up), sinA = Math.hypot(axis[0], axis[1], axis[2]), cosA = dot(dir, up);
+        axis = sinA > 1e-9 ? [axis[0] / sinA, axis[1] / sinA, axis[2] / sinA] : [1, 0, 0];
+        var Q = P.map(function (p) {   // spin so the first corner points straight up
+          var kx = cross(axis, p), kd = dot(axis, p);
+          return [0, 1, 2].map(function (i) { return p[i] * cosA + kx[i] * sinA + axis[i] * kd * (1 - cosA); });
+        });
+        var top = Q[0], minY = Infinity;
+        Q.forEach(function (q) { minY = Math.min(minY, q[1]); });
+        var f = height / (top[1] - minY);
+        return Q.map(function (q) { return [(q[0] - top[0]) * f, (q[1] - top[1]) * f, (q[2] - top[2]) * f]; });
+      }
+
+      var PHI = (1 + Math.sqrt(5)) / 2;
+      var icoRaw = [], dodRaw = [];
+      [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+        icoRaw.push([0, a, b * PHI], [a, b * PHI, 0], [b * PHI, 0, a]);
+        dodRaw.push([0, a / PHI, b * PHI], [a / PHI, b * PHI, 0], [b * PHI, 0, a / PHI]);
+        [-1, 1].forEach(function (c) { dodRaw.push([a, b, c]); });
+      }); });
+      var icoCorners = standOnCorner(icoRaw, 1.0);
+      var dodCorners = standOnCorner(dodRaw, 1.0);
+
+      var xKids = [[0, 0, 0], [2, 0, 0], [0, 2, 0], [0, 0, 2], [2, 2, 0], [2, 0, 2], [0, 2, 2], [2, 2, 2], [1, 1, 1]]
+        .map(function (v) { return standCube([v[0] / 3, v[1] / 3, v[2] / 3]); });
+
+      // --- more shapes ---
+      // Vicsek cross: a 3D plus-sign made of 7 cubes. We zoom into the end of its top arm.
+      var VS = 0.9;
+      function vicsekTurn(d) { return [-d[1] * VS, d[0] * VS, d[2] * VS]; }   // turns the +x arm to point up
+      var vicsekTip = [1, 0.5, 0.5];
+      var vicsekCorners = [];
+      for (var vi = 0; vi < 2; vi++) for (var vj = 0; vj < 2; vj++) for (var vl = 0; vl < 2; vl++) {
+        vicsekCorners.push(vicsekTurn(sub([vi, vj, vl], vicsekTip)));
+      }
+      var vicsekKids = [[1, 1, 1], [0, 1, 1], [2, 1, 1], [1, 0, 1], [1, 2, 1], [1, 1, 0], [1, 1, 2]].map(function (c) {
+        return vicsekTurn([c[0] / 3 - 2 * vicsekTip[0] / 3, c[1] / 3 - 2 * vicsekTip[1] / 3, c[2] / 3 - 2 * vicsekTip[2] / 3]);
+      });
+
+      // a triangle prism standing upright, tip at one of its top corners.
+      // It's made of 4 half-size prisms: the one at the tip plus all 3 bottom corners,
+      // so every side wall turns into a staircase of triangles.
+      var PS = Math.sqrt(3) / 2;
+      // tilt it so its middle sits right below the tip (keeps it centred on screen)
+      var prismCorners = standOnCorner([[0, 0, 0], [1, 0, 0], [0.5, 0, PS],
+                                        [0, -1, 0], [1, -1, 0], [0.5, -1, PS]], 1.0, [0, 3, 4, 5]);
+      var prismKids = [0, 3, 4, 5].map(function (i) { return scaled([prismCorners[i]], 0.5)[0]; });
+
+      // checkerboard cube: 4 of the 8 corner cubes, like the black squares on a 3D checkerboard
+      var stepKids = [];
+      for (var si2 = 0; si2 < 2; si2++) for (var sj2 = 0; sj2 < 2; sj2++) for (var sl2 = 0; sl2 < 2; sl2++) {
+        if ((si2 + sj2 + sl2) % 2 === 0) stepKids.push(standCube([si2 / 2, sj2 / 2, sl2 / 2]));
+      }
+
+      // cuboctahedron: 8 triangles and 6 squares
+      var cuboRaw = [];
+      [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+        cuboRaw.push([a, b, 0], [a, 0, b], [0, a, b]);
+      }); });
+      var cuboCorners = standOnCorner(cuboRaw, 1.0);
+
+      // diamond flake: an octahedron made of 6 corner copies plus one in the middle
+      var diamondKids = scaled(octCorners, 2 / 3).concat([[0, -1 / 3, 0]]);
+
+      // ===== 20 more shapes, built with two helpers =====
+      // cubeGrid: split a cube (standing on a corner) into an n x n x n grid and keep some cells
+      function cubeGrid(label, n, keep) {
+        var kids = [];
+        for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) for (var l = 0; l < n; l++) {
+          if (keep(i, j, l, n)) kids.push(standCube([i / n, j / n, l / n]));
+        }
+        return { label: label, corners: cubeCorners, faces: cubeFaces, kids: kids, k: 1 / n };
+      }
+      // flake: a shape made of smaller copies of itself sitting at each of its corners.
+      // The first corner in the list becomes the tip.
+      function flake(label, raw, k) {
+        var corners = standOnCorner(raw, 1.0);
+        return { label: label, corners: corners, faces: findFaces(corners), kids: scaled(corners, 1 - k), k: k };
+      }
+      function ring(n, radius, y, turn) {
+        var pts = [];
+        for (var i = 0; i < n; i++) {
+          var a = (i + (turn || 0)) * 2 * Math.PI / n;
+          pts.push([radius * Math.cos(a), y, radius * Math.sin(a)]);
+        }
+        return pts;
+      }
+      function ones(i, j, l, n) { return (i === 1) + (j === 1) + (l === 1); }
+
+      var truncTetra = [];
+      [[3, 1, 1], [1, 3, 1], [1, 1, 3]].forEach(function (p) {
+        [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]].forEach(function (sg) {
+          truncTetra.push([p[0] * sg[0], p[1] * sg[1], p[2] * sg[2]]);
+        });
+      });
+      var rhombicDodeca = [[0, 2, 0], [0, -2, 0], [2, 0, 0], [-2, 0, 0], [0, 0, 2], [0, 0, -2]];
+      [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) { [-1, 1].forEach(function (c) { rhombicDodeca.push([a, b, c]); }); }); });
+      var truncOcta = [];
+      [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].forEach(function (p) {
+        [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
+          var v = p.slice(), nz = 0;
+          for (var i = 0; i < 3; i++) if (v[i] !== 0) { v[i] *= (nz++ === 0 ? a : b); }
+          truncOcta.push(v);
+        }); });
+      });
+      var prismRaw = [[0, 1, 0], [1, 1, 0], [0.5, 1, Math.sqrt(3) / 2], [0, 0, 0], [1, 0, 0], [0.5, 0, Math.sqrt(3) / 2]];
+      var tetraMiddle = [0, 1, 2, 3].reduce(function (acc, i) {
+        return [acc[0] + tetraCorners[i][0] / 4, acc[1] + tetraCorners[i][1] / 4, acc[2] + tetraCorners[i][2] / 4];
+      }, [0, 0, 0]);
+
+      var moreShapes = [
+        cubeGrid("🧩 Face Cube", 3, function (i, j, l) { var o = ones(i, j, l); return o === 0 || o === 2; }),
+        cubeGrid("📶 Staircase", 3, function (i, j, l) { return i + j + l <= 2; }),
+        cubeGrid("🍰 Layer Cake", 3, function (i, j, l) { var mid = i === 1 && j === 1; return l === 1 ? mid : !mid; }),
+        cubeGrid("✂️ Notched Cube", 3, function (i, j, l) {
+          var isCorner = i !== 1 && j !== 1 && l !== 1;
+          return (i + j + l === 0) || (!isCorner && ones(i, j, l) < 3);
+        }),
+        cubeGrid("🦒 Cube Tripod", 2, function (i, j, l) { return i + j + l <= 1; }),
+        cubeGrid("🏰 Menger 4", 4, function (i, j, l) {
+          return (i === 1 || i === 2) + (j === 1 || j === 2) + (l === 1 || l === 2) <= 1;
+        }),
+        flake("🔻 Tetra Dust", tetraCorners, 1 / 3),
+        { label: "✴️ Tetra Star", corners: tetraCorners, faces: findFaces(tetraCorners),
+          kids: scaled(tetraCorners, 2 / 3).concat([scaled([tetraMiddle], 2 / 3)[0]]), k: 1 / 3 },
+        flake("🔶 Triangle Bipyramid", [[0, Math.sqrt(2 / 3), 0]].concat(ring(3, 1 / Math.sqrt(3), 0), [[0, -Math.sqrt(2 / 3), 0]]), 0.5),
+        flake("⭐ Pentagon Bipyramid", [[0, 0.62, 0]].concat(ring(5, 1, 0), [[0, -0.62, 0]]), 0.4),
+        flake("🥁 Pentagon Prism", ring(5, 1, 0.6).concat(ring(5, 1, -0.6)), 1 / 3),
+        flake("🐝 Hexagon Prism", ring(6, 1, 0.5).concat(ring(6, 1, -0.5)), 1 / 3),
+        flake("🔻 Truncated Tetra", truncTetra, 1 / 3),
+        flake("🍬 Rhombic Dodeca", rhombicDodeca, 1 / 3),
+        flake("🌀 Square Antiprism", ring(4, 1, 0.595).concat(ring(4, 1, -0.595, 0.5)), 0.4),
+        flake("⛺ Hexagon Pyramid", [[0, 0.8, 0]].concat(ring(6, 1, 0)), 0.4),
+        flake("🪐 Truncated Octa", truncOcta, 0.25),
+        flake("🗿 Pyramid Dust", pyrCorners, 1 / 3),
+        flake("🏕 Pentagon Pyramid", [[0, 0.62, 0]].concat(ring(5, 1, 0)), 0.4),
+        flake("🍫 Prism Dust", prismRaw, 1 / 3)
+      ];
+
+      var shapes = [
+        { label: "🔺 Tetrahedron", corners: tetraCorners,
+          faces: [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]],
+          kids: scaled(tetraCorners, 0.5), k: 0.5, depth: 2 },
+        { label: "💎 Octahedron", corners: octCorners,
+          faces: [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4]],
+          kids: scaled(octCorners, 0.5), k: 0.5, depth: 1 },
+        { label: "⚽ Icosahedron", corners: icoCorners, faces: findFaces(icoCorners),
+          kids: scaled(icoCorners, 1 - 1 / (1 + PHI)), k: 1 / (1 + PHI), depth: 0 },
+        { label: "🌼 Dodecahedron", corners: dodCorners, faces: findFaces(dodCorners),
+          kids: scaled(dodCorners, 1 - 1 / (2 + PHI)), k: 1 / (2 + PHI), depth: 0 },
+        { label: "🧊 Menger Sponge", corners: cubeCorners, faces: cubeFaces,
+          kids: mengerKids, k: 1 / 3, depth: 0 },
+        { label: "❌ X Cube", corners: cubeCorners, faces: cubeFaces,
+          kids: xKids, k: 1 / 3, depth: 1 },
+        { label: "✨ Cantor Dust", corners: cubeCorners, faces: cubeFaces,
+          kids: dustKids, k: 1 / 3, depth: 1 },
+        { label: "➕ Vicsek Cross", corners: vicsekCorners, faces: cubeFaces,
+          kids: vicsekKids, k: 1 / 3, depth: 1 },
+        { label: "🧀 Triangle Prism", corners: prismCorners, faces: findFaces(prismCorners),
+          kids: prismKids, k: 0.5, depth: 2 },
+        { label: "🏁 Checker Cube", corners: cubeCorners, faces: cubeFaces,
+          kids: stepKids, k: 0.5, depth: 2 },
+        { label: "🔮 Cuboctahedron", corners: cuboCorners, faces: findFaces(cuboCorners),
+          kids: scaled(cuboCorners, 2 / 3), k: 1 / 3, depth: 0 },
+        { label: "💠 Diamond Flake", corners: octCorners, faces: findFaces(octCorners),
+          kids: diamondKids, k: 1 / 3, depth: 1 },
+        { label: "🔷 Square Pyramid", corners: pyrCorners,
+          faces: [[0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1], [1, 2, 3, 4]],
+          kids: scaled(pyrCorners, 0.5), k: 0.5, depth: 1 }
+      ].concat(moreShapes);
+
+      var MAX_INSTANCES = 120000;
+      var TRI_BUDGET = 2500000;   // most triangles drawn in one frame
+      var instData = new Float32Array(MAX_INSTANCES * 5);
+      var instBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+
+      shapes.forEach(function (shape) {
+        var C = shape.corners;
+
+        // a ball around the shape, used to skip pieces that are off screen
+        var center = [0, 0, 0];
+        C.forEach(function (c) { center[0] += c[0] / C.length; center[1] += c[1] / C.length; center[2] += c[2] / C.length; });
+        var radius = 0;
+        C.forEach(function (c) { radius = Math.max(radius, Math.hypot(c[0] - center[0], c[1] - center[1], c[2] - center[2])); });
+        shape.center = center;
+        shape.radius = radius * 1.001;
+
+        // the shape's surface as triangles, each facing outward
+        var tris = [];
+        shape.faces.forEach(function (f) {
+          for (var t = 1; t < f.length - 1; t++) {
+            var a = C[f[0]], b = C[f[t]], c = C[f[t + 1]];
+            var ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+            var vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+            var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            var mx = (a[0] + b[0] + c[0]) / 3 - center[0];
+            var my = (a[1] + b[1] + c[1]) / 3 - center[1];
+            var mz = (a[2] + b[2] + c[2]) / 3 - center[2];
+            if (nx * mx + ny * my + nz * mz < 0) { var tmp = b; b = c; c = tmp; nx = -nx; ny = -ny; nz = -nz; }
+            var len = Math.hypot(nx, ny, nz);
+            tris.push([a, b, c, [nx / len, ny / len, nz / len]]);
+          }
+        });
+
+        // shapes without a set depth bake in as much detail as fits in ~900 triangles
+        if (shape.depth === undefined) {
+          shape.depth = 0;
+          while (Math.pow(shape.kids.length, shape.depth + 2) * tris.length <= 900) shape.depth++;
+        }
+
+        // each small piece on screen is already split a few levels deep, so even the
+        // tiniest pieces are full of little holes. The very last level is stored so it
+        // can slide open smoothly (see "aMorph" in the shader).
+        var mesh = [];
+        (function build(ox, oy, oz, size, d) {
+          if (d === 0) {
+            shape.kids.forEach(function (kid) {
+              tris.forEach(function (tr) {
+                for (var v = 0; v < 3; v++) {
+                  mesh.push(ox, oy, oz,
+                            kid[0] * size, kid[1] * size, kid[2] * size,
+                            tr[v][0] * size, tr[v][1] * size, tr[v][2] * size,
+                            tr[3][0], tr[3][1], tr[3][2]);
+                }
+              });
+            });
+            return;
+          }
+          shape.kids.forEach(function (kid) {
+            build(ox + kid[0] * size, oy + kid[1] * size, oz + kid[2] * size, size * shape.k, d - 1);
+          });
+        })(0, 0, 0, 1, shape.depth);
+        shape.vertexCount = mesh.length / 12;
+
+        shape.vao = gl.createVertexArray();
+        gl.bindVertexArray(shape.vao);
+        var buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(mesh), gl.STATIC_DRAW);
+        for (var at = 0; at < 4; at++) {
+          gl.enableVertexAttribArray(at);
+          gl.vertexAttribPointer(at, 3, gl.FLOAT, false, 48, at * 12);
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.enableVertexAttribArray(4);
+        gl.vertexAttribPointer(4, 4, gl.FLOAT, false, 20, 0);
+        gl.vertexAttribDivisor(4, 1);
+        gl.enableVertexAttribArray(5);
+        gl.vertexAttribPointer(5, 1, gl.FLOAT, false, 20, 16);
+        gl.vertexAttribDivisor(5, 1);
+
+        shape.cycle = Math.log2(1 / shape.k);                      // zooming this many "doublings" looks the same again
+        shape.rootLevels = Math.ceil(5 / shape.cycle);             // how many bigger parents surround the one you see
+        shape.detail = Math.pow(1 / shape.k, shape.depth + 1);     // how much smaller the baked-in pieces are
+        shape.logStep = Math.log(1 / shape.k);
+        // keep the total number of triangles per frame sensible, whatever the shape
+        shape.maxPieces = Math.min(MAX_INSTANCES, Math.floor(TRI_BUDGET / (shape.vertexCount / 3)));
+        shape.lod = 1;
+        shape.rk = shape.kids.map(function () { return [0, 0, 0]; });
+        shape.rc = [0, 0, 0];
+
+        var opt = document.createElement("option");
+        opt.value = String(shapes.indexOf(shape));
+        opt.textContent = shape.label;
+        shapeSelect.appendChild(opt);
+      });
+      pickShape(0);
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.CULL_FACE);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      // =====================================================================
+      // Camera and rotation
+      // =====================================================================
+      var FOV_Y = 50 * Math.PI / 180;
+      var NEAR = 0.02, FAR = 40;
+      var CAM_DIST = 2.4;      // how far the camera is from the point it looks at
+      var LOOK_BELOW = 0.55;   // the camera looks a bit below the tip, so the tip sits near the top of the screen
+      var FOG_START = 2.2, FOG_END = 9.0;
+      var LEAF_PX = 3.0;       // the tiniest baked-in pieces end up about this big on screen (in screen points)
+      var leafPx = LEAF_PX;
+      var SPIN = 0.12;         // slow spin around the shape's own axis, radians per second
+
+      // M is the shape's orientation (a 3x3 rotation, row by row).
+      function yawPitch(yaw, pitch) {
+        var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+        return [cy, 0, sy,  sy * sp, cp, -cy * sp,  -sy * cp, sp, cy * cp];
+      }
+      var DEFAULT_M = yawPitch(0.55, 0.55);
+      var M = DEFAULT_M.slice();
+
+      // turn around the screen's left-right axis ("x") or up-down axis ("y")
+      function turnScreen(axis, a) {
+        var c = Math.cos(a), s = Math.sin(a), r0, r1, r2, j;
+        for (j = 0; j < 3; j++) {
+          r0 = M[j]; r1 = M[3 + j]; r2 = M[6 + j];
+          if (axis === "y") { M[j] = c * r0 + s * r2; M[6 + j] = -s * r0 + c * r2; }
+          else { M[3 + j] = c * r1 - s * r2; M[6 + j] = s * r1 + c * r2; }
+        }
+      }
+
+      // turn around the shape's own vertical axis (so the tip stays put)
+      function spinOwnAxis(a) {
+        var c = Math.cos(a), s = Math.sin(a);
+        for (var i = 0; i < 3; i++) {
+          var m0 = M[i * 3], m2 = M[i * 3 + 2];
+          M[i * 3] = c * m0 - s * m2;
+          M[i * 3 + 2] = s * m0 + c * m2;
+        }
+      }
+
+      // keep M a clean rotation (tiny rounding errors would slowly squash the shape)
+      function tidy() {
+        var a = [M[0], M[1], M[2]], b = [M[3], M[4], M[5]];
+        var la = Math.hypot(a[0], a[1], a[2]);
+        a = [a[0] / la, a[1] / la, a[2] / la];
+        var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+        b = [b[0] - d * a[0], b[1] - d * a[1], b[2] - d * a[2]];
+        var lb = Math.hypot(b[0], b[1], b[2]);
+        b = [b[0] / lb, b[1] / lb, b[2] / lb];
+        M = [a[0], a[1], a[2], b[0], b[1], b[2],
+             a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      }
+
+      var dragging = false, lx = 0, ly = 0;
+      var velX = 0, velY = 0;   // keeps spinning a little after you let go
+      var resetting = false;
+
+      canvas.onpointerdown = function (e) {
+        dragging = true;
+        resetting = false;
+        velX = velY = 0;
+        lx = e.clientX;
+        ly = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      };
+      canvas.onpointermove = function (e) {
+        if (!dragging) return;
+        velY = (e.clientX - lx) * 0.008;
+        velX = (e.clientY - ly) * 0.008;
+        turnScreen("y", velY);
+        turnScreen("x", velX);
+        lx = e.clientX;
+        ly = e.clientY;
+      };
+      canvas.onpointerup = canvas.onpointercancel = function () { dragging = false; };
+
+      // zoomLog counts "doublings": every +1 means everything is twice as big
+      var zoomLog = 0;
+      canvas.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        zoomLog -= e.deltaY * 0.0015;
+      }, { passive: false });
+
+      function resetCam() { resetting = true; velX = velY = 0; }
+      canvas.ondblclick = resetCam;
+      document.getElementById("resetBtn").onclick = resetCam;
+
+      // ---------- keyboard ----------
+      window.addEventListener("keydown", function (e) {
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var k = e.key.toLowerCase();
+        if (k === " ") { togglePause(); e.preventDefault(); }
+        else if (k === "r") toggleRainbow();
+        else if (k === "p" || k === "]" || k === ".") nextShape();
+        else if (k === "o" || k === "[" || k === ",") prevShape();
+        else if (k === "m") toggleMusic();
+        else if (k === "t") toggleTumble();
+        else if (k === "s") snapshot();
+        else if (k === "f") toggleFullscreen();
+        else if (k === "h") toggleMenu();
+        else if (k === "arrowleft") { velY = -0.03; e.preventDefault(); }
+        else if (k === "arrowright") { velY = 0.03; e.preventDefault(); }
+        else if (k === "arrowup") { velX = -0.03; e.preventDefault(); }
+        else if (k === "arrowdown") { velX = 0.03; e.preventDefault(); }
+      });
+
+      // =====================================================================
+      // Stars that stream out of the tip as you zoom
+      // =====================================================================
+      var starCanvas = document.getElementById("stars");
+      var sctx = starCanvas.getContext("2d");
+      var stars = [];
+      for (var si = 0; si < 350; si++) {
+        stars.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random(), tw: Math.random() * 6.28, hue: Math.random() });
+      }
+
+      function drawStars(cx, cy, zoomStep, time, dpr) {
+        var w = starCanvas.width, h = starCanvas.height;
+        sctx.fillStyle = currentTheme.bg;
+        sctx.fillRect(0, 0, w, h);
+        var spread = Math.max(w, h) * 0.12;
+        var shrink = Math.pow(2, -zoomStep * 0.8);
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          s.z *= shrink;
+          if (s.z < 0.04) { s.z = 1; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; }
+          if (s.z > 1) { s.z = 0.04; s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; }
+          var px = cx + (s.x / s.z) * spread;
+          var py = cy + (s.y / s.z) * spread;
+          if (px < -10 || py < -10 || px > w + 10 || py > h + 10) continue;
+          var bright = Math.min(1, (1 - s.z) * 1.3) * (0.65 + 0.35 * Math.sin(time * 3 + s.tw));
+          var size = (0.6 + 1.8 * (1 - s.z)) * dpr;
+          sctx.globalAlpha = Math.max(0, bright);
+          sctx.fillStyle = rainbow ? "hsl(" + Math.round(s.hue * 360) + ",90%,75%)" : "#ffffff";
+          sctx.fillRect(px - size / 2, py - size / 2, size, size);
+        }
+        sctx.globalAlpha = 1;
+      }
+
+      // =====================================================================
+      // Sizing
+      // =====================================================================
+      var focalPx = 1, tanX = 1, tanY = Math.tan(FOV_Y / 2), dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = starCanvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = starCanvas.height = Math.round(window.innerHeight * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        var aspect = canvas.width / canvas.height;
+        tanX = tanY * aspect;
+        focalPx = (canvas.height / 2) / tanY;
+        leafPx = LEAF_PX * dpr;
+        var fy = 1 / tanY;
+        gl.uniformMatrix4fv(uProj, false, new Float32Array([
+          fy / aspect, 0, 0, 0,
+          0, fy, 0, 0,
+          0, 0, (FAR + NEAR) / (NEAR - FAR), -1,
+          0, 0, (2 * FAR * NEAR) / (NEAR - FAR), 0
+        ]));
+      }
+      window.addEventListener("resize", function () {
+        resize();
+        if (typeof shapes !== "undefined") shapes.forEach(function (s) { s.settled = false; });
+      });
+      resize();
+
+      // =====================================================================
+      // Building the visible pieces each frame
+      // We keep splitting a piece only while it looks big on screen,
+      // so the detail never runs out no matter how far you zoom.
+      // =====================================================================
+      var shape = shapes[0];
+      var count = 0;
+      var invX = 1, invY = 1;
+
+      function emit(x, y, z, h, morph) {
+        var k = count * 5;
+        instData[k] = x; instData[k + 1] = y; instData[k + 2] = z; instData[k + 3] = h; instData[k + 4] = morph;
+        count++;
+      }
+
+      function visit(x, y, z, h, level) {
+        var RC = shape.rc;
+        var cx = x + RC[0] * h, cy = y + RC[1] * h, cz = z + RC[2] * h;
+        var r = shape.radius * h;
+        var depth = -cz;
+        if (depth + r < NEAR) return;                 // behind the camera
+        if (depth - r > FOG_END) return;              // lost in the fog
+        if ((cx - depth * tanX) * invX > r) return;   // off the right edge
+        if ((-cx - depth * tanX) * invX > r) return;  // off the left edge
+        if ((cy - depth * tanY) * invY > r) return;   // off the top
+        if ((-cy - depth * tanY) * invY > r) return;  // off the bottom
+
+        // how big this piece looks, compared to the size where it splits in two
+        var q = (r * focalPx / Math.max(depth, 1e-6)) / (leafPx * shape.detail * shape.lod);
+        if (depth - r > 0.05 && q < 1) {
+          // as it grows towards splitting, its smallest bits slide open bit by bit
+          emit(x, y, z, h, Math.max(0, Math.min(1, 1 + Math.log(q) / shape.logStep)));
+          return;
+        }
+        if (level > 30 || count > shape.maxPieces - 30) {
+          if (count < shape.maxPieces) emit(x, y, z, h, 1);
+          return;
+        }
+        var RK = shape.rk, hk = h * shape.k;
+        for (var i = 0; i < RK.length; i++) {
+          visit(x + RK[i][0] * h, y + RK[i][1] * h, z + RK[i][2] * h, hk, level + 1);
+        }
+      }
+
+      function saveSnapshot() {
+        var out = document.createElement("canvas");
+        out.width = canvas.width;
+        out.height = canvas.height;
+        var o = out.getContext("2d");
+        o.drawImage(starCanvas, 0, 0);
+        o.drawImage(canvas, 0, 0);
+        out.toBlob(function (blob) {
+          if (!blob) return;
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "sierpinski-zoom.png";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        });
+        var flash = document.getElementById("flash");
+        flash.style.transition = "none";
+        flash.style.opacity = "0.7";
+        requestAnimationFrame(function () {
+          flash.style.transition = "opacity 0.35s";
+          flash.style.opacity = "0";
+        });
+      }
+
+      // =====================================================================
+      // Main loop
+      // =====================================================================
+      var last = performance.now();
+      var clock = 0;
+
+      function draw(now) {
+        var dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        clock += dt;
+
+        var zoomStep = paused ? 0 : speed * dt;
+        zoomLog += zoomStep;
+
+        if (resetting) {
+          // glide back to the starting view
+          for (var k = 0; k < 9; k++) M[k] += (DEFAULT_M[k] - M[k]) * 0.14;
+          var diff = 0;
+          for (k = 0; k < 9; k++) diff += Math.abs(DEFAULT_M[k] - M[k]);
+          if (diff < 0.001) { M = DEFAULT_M.slice(); resetting = false; }
+        } else if (!dragging) {
+          var decay = Math.pow(0.92, dt * 60);
+          velX *= decay; velY *= decay;
+          if (Math.abs(velX) + Math.abs(velY) > 1e-5) {
+            turnScreen("y", velY * dt * 60);
+            turnScreen("x", velX * dt * 60);
+          }
+          if (tumble) {
+            // wander around in every direction
+            turnScreen("x", Math.sin(clock * 0.31) * 0.45 * dt);
+            turnScreen("y", Math.cos(clock * 0.23) * 0.55 * dt);
+          }
+          spinOwnAxis(SPIN * dt);
+        }
+        tidy();
+
+        shape = shapes[shapeIndex];
+        function rotate(p, out) {
+          out[0] = M[0] * p[0] + M[1] * p[1] + M[2] * p[2];
+          out[1] = M[3] * p[0] + M[4] * p[1] + M[5] * p[2];
+          out[2] = M[6] * p[0] + M[7] * p[1] + M[8] * p[2];
+        }
+        for (var i = 0; i < shape.kids.length; i++) rotate(shape.kids[i], shape.rk[i]);
+        rotate(shape.center, shape.rc);
+        invX = 1 / Math.sqrt(1 + tanX * tanX);
+        invY = 1 / Math.sqrt(1 + tanY * tanY);
+
+        // The zoom point is the tip. Zooming in 2x makes the picture look exactly the same
+        // as before (that's what makes it a fractal), so only the fractional part of the
+        // zoom matters: the loop is seamless and goes on forever.
+        var frac = zoomLog - shape.cycle * Math.floor(zoomLog / shape.cycle);
+        var rootSize = Math.pow(1 / shape.k, shape.rootLevels) * Math.pow(2, frac);
+
+        // where the tip ends up in camera space
+        var topX = M[1] * LOOK_BELOW, topY = M[4] * LOOK_BELOW, topZ = M[7] * LOOK_BELOW - CAM_DIST;
+
+        // Busy view? Use slightly bigger pieces (gently, so nothing jumps).
+        // The first time a shape is shown, settle this before drawing, so you
+        // never watch it build itself up -- it just appears and zooms.
+        var rounds = shape.settled ? 1 : 120;
+        for (var round = 0; round < rounds; round++) {
+          count = 0;
+          visit(topX, topY, topZ, rootSize, 0);
+          var before = shape.lod;
+          if (count > shape.maxPieces * 0.85) shape.lod = Math.min(shape.lod * 1.04, 12);
+          else if (count < shape.maxPieces * 0.55 && shape.lod > 1) shape.lod = Math.max(1, shape.lod / 1.01);
+          if (!shape.settled && shape.lod === before) break;
+        }
+        if (!shape.settled) { count = 0; visit(topX, topY, topZ, rootSize, 0); shape.settled = true; }
+
+        // stars stream out from wherever the tip is on screen
+        var tipDepth = Math.max(-topZ, 0.1);
+        var tipSX = canvas.width / 2 + (topX / tipDepth) * focalPx;
+        var tipSY = canvas.height / 2 - (topY / tipDepth) * focalPx;
+        drawStars(tipSX, tipSY, zoomStep, clock, dpr);
+
+        updateMusic(zoomLog);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData, 0, count * 5);
+        gl.uniform1f(uK, shape.k);
+
+        // WebGL wants the 3x3 matrix column by column
+        gl.uniformMatrix3fv(uRot, false, new Float32Array([
+          M[0], M[3], M[6],
+          M[1], M[4], M[7],
+          M[2], M[5], M[8]
+        ]));
+        gl.uniform3f(uTop, topX, topY, topZ);
+        gl.uniform3f(uAxis, M[1], M[4], M[7]);
+        // the stripes ride along with the zoom, so they flow down forever without jumping
+        var zoom2 = zoomLog - 2 * Math.floor(zoomLog / 2);
+        gl.uniform1f(uHueShift, -0.5 * zoom2 + clock * 0.06);
+        gl.uniform3f(uColor, currentTheme.rgb[0] / 255, currentTheme.rgb[1] / 255, currentTheme.rgb[2] / 255);
+        gl.uniform2f(uFog, FOG_START, FOG_END);
+        gl.uniform1f(uRainbow, rainbow ? 1 : 0);
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.bindVertexArray(shape.vao);
+        gl.drawArraysInstanced(gl.TRIANGLES, 0, shape.vertexCount, count);
+
+        if (snapshotWanted) { snapshotWanted = false; saveSnapshot(); }
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+    });
+  </script>
+</body>
+</html>
